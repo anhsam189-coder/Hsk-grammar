@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Luyện Ngữ pháp HSK 1–4 (Chuẩn Thi Máy IBT)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font chữ Hán chân phương giống đề thi HSK trên máy tính (Noto Serif SC / SimSun / Songti SC) & Inter cho tiếng Việt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #eef2f6;
+            color: #1e293b;
+        }
+        /* Phông chữ chuẩn đề thi HSK máy tính (SimSun / Songti / Noto Serif SC) */
+        .hsk-text {
+            font-family: "SimSun", "Songti SC", "STSong", "Noto Serif SC", "PMingLiU", serif;
+            letter-spacing: 0.03em;
+        }
+        .hsk-pinyin {
+            font-family: 'Inter', Arial, sans-serif;
+            color: #475569;
+        }
+        /* Ẩn Pinyin khi bật chế độ thi thật không phiên âm */
+        body.hide-pinyin .hsk-pinyin {
+            display: none !important;
+        }
+        /* Thanh cuộn tinh gọn cho phiếu trả lời */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Thanh tiêu đề chuẩn giao diện phần mềm thi HSK IBT -->
+    <header class="bg-[#0f3c68] text-white shadow-md sticky top-0 z-40 border-b-2 border-[#d97706]">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="app.goHome()">
+                <div class="w-9 h-9 rounded bg-white text-[#0f3c68] flex items-center justify-center font-extrabold text-lg shadow-inner hsk-text">
+                    汉
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-sm sm:text-base tracking-tight">HSK 1–4 语法模拟考试系统</span>
+                        <span class="hidden md:inline-block text-xs bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2 py-0.5 rounded">Chuẩn HSK 3.0</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-blue-200">Luyện & Thi thử Ngữ pháp Tiếng Trung trên Máy tính</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Nút bật/tắt Pinyin toàn hệ thống -->
+                <button id="togglePinyinBtn" onclick="app.togglePinyin()" 
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[#1e4e7e] hover:bg-[#286098] border border-blue-400/40 transition">
+                    <span id="pinyinStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <span>Pinyin: <strong id="pinyinStatusText">BẬT</strong></span>
+                </button>
+
+                <!-- Nút mở trang Phân tích Quá trình Học -->
+                <button onclick="app.openAnalytics()" 
+                    class="px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 transition">
+                    📊 Phân tích học tập
+                </button>
+
+                <!-- Nút về Trang chủ -->
+                <button onclick="app.goHome()" 
+                    class="px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 border border-white/20 transition">
+                    Trang chủ
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Khung nội dung chính -->
+    <main id="mainContainer" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+        <!-- Nội dung được render tự động bằng JavaScript -->
+    </main>
+
+    <!-- Hộp thoại thông báo tùy chỉnh (thay thế hoàn toàn alert/confirm) -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden">
+            <div class="bg-[#0f3c68] text-white px-5 py-3 font-bold text-base flex items-center justify-between">
+                <span id="modalTitle">Thông báo hệ thống</span>
+            </div>
+            <div class="p-5 text-slate-700 text-sm sm:text-base leading-relaxed" id="modalBody">
+                Nội dung thông báo
+            </div>
+            <div class="bg-slate-50 px-5 py-3 flex justify-end gap-2.5 border-t border-slate-200" id="modalActions">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DỮ LIỆU CHUYÊN ĐỀ NGỮ PHÁP ĐẦY ĐỦ HSK 1 - HSK 4 (CHUẨN HSK 3.0)
+        // =========================================================================
+        const GRAMMAR_POINTS = [
+            // ================= HSK 1 (BẬC 1 - 8 NHÓM CHUYÊN ĐỀ) =================
+            {
+                id: 'g1_01', level: 1, category: '1. Đại từ & Trợ từ nghi vấn',
+                title: 'Trọn bộ Đại từ & Trợ từ nghi vấn: 什么, 哪, 几, 多少, 怎么, 怎么样, 哪儿, 吗, 呢',
+                formula: '什么 (cái gì) · 哪+Lượng từ (nào) · 几 (<10) · 多少 (≥10/giá) · 怎么+V (cách thức) · 怎么样 (tính chất/đề xuất) · 哪儿 (ở đâu) · Câu+吗 · N+呢',
+                explanation: 'Không đảo ngữ như tiếng Việt/Anh; đặt đại từ nghi vấn đúng vị trí thành phần cần hỏi. Trợ từ 吗 đặt cuối câu trần thuật; 呢 dùng hỏi vị trí hoặc hỏi ngược lại tình huống vừa nêu.',
+                examples: [
+                    { zh: '你叫什么名字？ / 你买什么？', py: 'Nǐ jiào shénme míngzi? / Nǐ mǎi shénme?', vi: 'Tên bạn là gì? / Bạn mua gì?' },
+                    { zh: '你是哪国人？ / 哪本书？', py: 'Nǐ shì nǎ guó rén? / Nǎ běn shū?', vi: 'Bạn là người nước nào? / Quyển sách nào?' },
+                    { zh: '你有几个汉语老师？ / 你女儿几岁了？', py: 'Nǐ yǒu jǐ ge Hànyǔ lǎoshī? / Nǐ nǚ\'ér jǐ suì le?', vi: 'Bạn có mấy giáo viên tiếng Hán? / Con gái bạn mấy tuổi rồi?' },
+                    { zh: '你们学校有多少个学生？ / 这个杯子多少钱？', py: 'Nǐmen xuéxiào yǒu duōshao ge xuésheng? / Zhège bēizi duōshao qián?', vi: 'Trường các bạn có bao nhiêu học sinh? / Cái cốc này bao nhiêu tiền?' },
+                    { zh: '这个汉字怎么读？ / 你怎么去饭店？', py: 'Zhège Hànzì zěnme dú? / Nǐ zěnme qù fàndiàn?', vi: 'Chữ Hán này đọc thế nào? / Bạn đi nhà hàng bằng cách nào?' },
+                    { zh: '这部电影怎么样？ / 我们晚上吃火锅，怎么样？', py: 'Zhè bù diànyǐng zěnmeyàng? / Wǒmen wǎnshang chī huǒguō, zěnmeyàng?', vi: 'Bộ phim này thế nào? / Tối nay chúng ta ăn lẩu, thấy sao?' },
+                    { zh: '你的杯子在哪儿？ / 我的小猫呢？ / 我喜欢喝咖啡，你呢？', py: 'Nǐ de bēizi zài nǎr? / Wǒ de xiǎomāo ne? / Wǒ xǐhuan hē kāfēi, nǐ ne?', vi: 'Cốc của bạn ở đâu? / Mèo nhỏ của tôi đâu? / Tôi thích uống cà phê, còn bạn?' }
+                ]
+            },
+            {
+                id: 'g1_02', level: 1, category: '2. Cấu trúc câu cơ bản & Trần thuật',
+                title: 'Câu chữ 是 (phủ định 不是), câu sở hữu/tồn tại 有 (phủ định 没有)',
+                formula: 'A + 是 / 不是 + B  |  Nơi chốn / Người + 有 / 没(有) + Tân ngữ',
+                explanation: '是 biểu đạt danh tính, thuộc tính (phủ định dùng 不是). 有 biểu thị sự sở hữu hoặc tồn tại (phủ định bắt buộc dùng 没有, không dùng 不有).',
+                examples: [
+                    { zh: '我是老师。 / 李月不是老师。', py: 'Wǒ shì lǎoshī. / Lǐ Yuè bú shì lǎoshī.', vi: 'Tôi là giáo viên. / Lý Nguyệt không phải là giáo viên.' },
+                    { zh: '我的家乡有一条小河。', py: 'Wǒ de jiāxiāng yǒu yì tiáo xiǎo hé.', vi: 'Quê hương tôi có một con sông nhỏ.' },
+                    { zh: '房间里没有人。', py: 'Fángjiān lǐ méiyǒu rén.', vi: 'Trong phòng không có ai.' }
+                ]
+            },
+            {
+                id: 'g1_03', level: 1, category: '2. Cấu trúc câu cơ bản & Trần thuật',
+                title: 'Câu vị ngữ Tính từ, Danh từ & Kết cấu Chủ - Vị',
+                formula: 'S + 很/不 + Adj  |  S + Danh từ (ngày tháng, tuổi)  |  Chủ ngữ 1 + [Chủ ngữ 2 + Vị ngữ 2]',
+                explanation: 'Tính từ làm vị ngữ thường đi kèm 很 (rất - làm mềm câu, không mang nghĩa so sánh); danh từ làm vị ngữ trực tiếp không cần 是 khi nói ngày tháng, tuổi tác; kết cấu chủ-vị dùng để miêu tả đặc điểm bộ phận của chủ ngữ lớn.',
+                examples: [
+                    { zh: '你的汉语很好。 / 我妈妈的汉语不好。', py: 'Nǐ de Hànyǔ hěn hǎo. / Wǒ māma de Hànyǔ bù hǎo.', vi: 'Tiếng Hán của bạn rất tốt. / Tiếng Hán của mẹ tôi không tốt.' },
+                    { zh: '今天9月1号。 / 我的汉语老师33岁。', py: 'Jīntiān jiǔ yuè yī hào. / Wǒ de Hànyǔ lǎoshī sānshísān suì.', vi: 'Hôm nay ngày 1/9. / Giáo viên tiếng Hán của tôi 33 tuổi.' },
+                    { zh: '这本书内容很有趣。 / 这家餐厅价格很贵。', py: 'Zhè běn shū nèiróng hěn yǒuqù. / Zhè jiā cāntīng jiàgé hěn guì.', vi: 'Cuốn sách này nội dung rất thú vị. / Nhà hàng này giá cả rất đắt.' }
+                ]
+            },
+            {
+                id: 'g1_04', level: 1, category: '2. Cấu trúc câu cơ bản & Trần thuật',
+                title: 'Động từ & Giới từ 在 · Cấu trúc liên động · 在……呢 · 是……的',
+                formula: 'S + 在 + Nơi chốn (+ V)  |  S + 去/来 + Nơi chốn + V  |  在 + V + 呢  |  S + 是 + [Thời gian/Nơi chốn/Cách thức] + V + 的',
+                explanation: '在 đứng trước địa điểm để chỉ vị trí hoặc nơi xảy ra hành động; câu liên động diễn tả đi đâu làm gì; 在……呢 chỉ hành động đang diễn ra; 是……的 nhấn mạnh chi tiết của sự việc đã xảy ra.',
+                examples: [
+                    { zh: '小狗在椅子下面。 / 他们在学校工作。', py: 'Xiǎogǒu zài yǐzi xiàmiàn. / Tāmen zài xuéxiào gōngzuò.', vi: 'Chó nhỏ ở dưới ghế. / Họ làm việc ở trường.' },
+                    { zh: '我去图书馆看书。 / 妈妈上街买菜。', py: 'Wǒ qù túshūguǎn kàn shū. / Māma shàng jiē mǎi cài.', vi: 'Tôi đi thư viện đọc sách. / Mẹ ra phố mua thức ăn.' },
+                    { zh: '你在做什么呢？— 我在看书呢。', py: 'Nǐ zài zuò shénme ne? — Wǒ zài kàn shū ne.', vi: 'Bạn đang làm gì vậy? — Tôi đang đọc sách.' },
+                    { zh: '我们是坐出租车来的。 / 你是什么时候开始学汉语的？', py: 'Wǒmen shì zuò chūzūchē lái de. / Nǐ shì shénme shíhou kāishǐ xué Hànyǔ de?', vi: 'Chúng tôi đến bằng taxi. / Bạn bắt đầu học tiếng Hán từ khi nào?' }
+                ]
+            },
+            {
+                id: 'g1_05', level: 1, category: '3. Động từ năng nguyện & Động từ thường gặp',
+                title: 'Động từ năng nguyện 会, 想, 能 & Động từ lễ phép 请',
+                formula: '会 + V (biết qua học / sẽ dự đoán) · 想 + V (muốn) · 能 + V (có thể / được phép) · 请 + V (mời)',
+                explanation: '会 chỉ kỹ năng học được hoặc dự đoán tương lai; 想 diễn tả mong muốn/dự định; 能 biểu thị năng lực hoặc sự cho phép; 请 đặt đầu câu để mời mọc lịch sự.',
+                examples: [
+                    { zh: '我会写汉字。 / 明天会下雨。', py: 'Wǒ huì xiě Hànzì. / Míngtiān huì xiàyǔ.', vi: 'Tôi biết viết chữ Hán. / Ngày mai trời sẽ mưa.' },
+                    { zh: '我想喝茶。 / 明天我想去学校看书。', py: 'Wǒ xiǎng hē chá. / Míngtiān wǒ xiǎng qù xuéxiào kàn shū.', vi: 'Tôi muốn uống trà. / Ngày mai tôi muốn đến trường đọc sách.' },
+                    { zh: '我能说汉语。 / 这里能停车吗？', py: 'Wǒ néng shuō Hànyǔ. / Zhèlǐ néng tíngchē ma?', vi: 'Tôi có thể nói tiếng Trung. / Ở đây có được đỗ xe không?' },
+                    { zh: '请坐。 / 请喝茶。', py: 'Qǐng zuò. / Qǐng hē chá.', vi: 'Mời ngồi. / Mời uống trà.' }
+                ]
+            },
+            {
+                id: 'g1_06', level: 1, category: '4. Trợ từ, Liên từ & Lượng từ',
+                title: 'Trợ từ 的, 了, 吧, 啊 · Liên từ 和 · Lượng từ 个, 口',
+                formula: 'Định ngữ + 的 + N · V + 了 / Câu + 了 · Câu + 吧 / 啊 · A + 和 + B · Số + 个/口 + N',
+                explanation: '的 biểu thị sở hữu; 了 đứng sau V chỉ hoàn thành, cuối câu chỉ sự thay đổi; 吧 dùng đề nghị/thương lượng; 啊 làm mềm ngữ khí; 和 chỉ nối danh từ/đại từ (không nối hai mệnh đề); 口 dùng đếm thành viên gia đình.',
+                examples: [
+                    { zh: '她是我的汉语老师。 / 这不是我的书。', py: 'Tā shì wǒ de Hànyǔ lǎoshī. / Zhè bú shì wǒ de shū.', vi: 'Cô ấy là giáo viên tiếng Hán của tôi. / Đây không phải sách của tôi.' },
+                    { zh: '她去商店了。 / 我买了一点儿苹果。 / 李老师今年50岁了。', py: 'Tā qù shāngdiàn le. / Wǒ mǎi le yì diǎnr píngguǒ. / Lǐ lǎoshī jīnnián wǔshí suì le.', vi: 'Cô ấy đi cửa hàng rồi. / Tôi đã mua một ít táo. / Thầy Lý năm nay 50 tuổi rồi.' },
+                    { zh: '我们走吧。 / 快点儿啊，要迟到了！', py: 'Wǒmen zǒu ba. / Kuài diǎnr a, yào chídào le!', vi: 'Chúng ta đi thôi. / Nhanh lên nào, sắp muộn rồi!' },
+                    { zh: '哥哥和姐姐都在家。 / 我家有四口人，三个苹果。', py: 'Gēge hé jiějie dōu zài jiā. / Wǒ jiā yǒu sì kǒu rén, sān ge píngguǒ.', vi: 'Anh trai và chị gái đều ở nhà. / Nhà tôi có 4 người, 3 quả táo.' }
+                ]
+            },
+            {
+                id: 'g1_07', level: 1, category: '5. Thời gian, Số lượng & Phương vị',
+                title: 'Số dưới 100, Đọc số điện thoại (1→yāo), Ngày tháng giờ phút & 前 / 后',
+                formula: 'Năm + 年 + Tháng + 月 + Ngày + 号/日 + Thứ + 星期X · Giờ + 点 + Phút + 分 · Khoảng thời gian + 前/后',
+                explanation: 'Số điện thoại đọc từng chữ số, số 1 đọc là yāo. Thời gian xếp từ đơn vị lớn đến nhỏ (Năm → Tháng → Ngày → Giờ → Phút) và đặt trước hoặc ngay sau chủ ngữ. 前 (trước) và 后 (sau) đặt sau danh từ/mốc thời gian.',
+                examples: [
+                    { zh: '82304156 (bā èr sān líng sì yāo wǔ liù) · 二十三 (23)', py: 'Bā èr sān líng sì yāo wǔ liù · Èrshísān', vi: 'Đọc số 1 trong số điện thoại là yāo; số 23.' },
+                    { zh: '今天是2025年1月5号，星期日。 / 现在八点十八分。', py: 'Jīntiān shì èr líng èr wǔ nián yī yuè wǔ hào, xīngqīrì. / Xiànzài bā diǎn shíbā fēn.', vi: 'Hôm nay là Chủ nhật ngày 5/1/2025. / Bây giờ là 8 giờ 18 phút.' },
+                    { zh: '三天前 / 吃饭前，我要洗手。 / 五点后。', py: 'Sān tiān qián / Chī fàn qián, wǒ yào xǐ shǒu. / Wǔ diǎn hòu.', vi: 'Ba ngày trước / Trước khi ăn cơm tôi phải rửa tay. / Sau 5 giờ.' }
+                ]
+            },
+            {
+                id: 'g1_08', level: 1, category: '6. Phó từ & Thán từ HSK 1',
+                title: 'Phó từ 太 (太……了), Phó từ 都 (đều) & Thán từ 喂 (a lô)',
+                formula: '太 + Adj + 了 (quá... rồi) · 不太 + Adj (không... lắm) · Chủ ngữ số nhiều + 都 + V/Adj · 喂，……',
+                explanation: '太……了 cảm thán mức độ cao (phủ định 不太 không có 了); 都 đứng trước động từ/tính từ để bao quát toàn bộ chủ ngữ phía trước; 喂 dùng khi bắt đầu cuộc gọi điện thoại.',
+                examples: [
+                    { zh: '太热了！ / 今天天气不太冷。', py: 'Tài rè le! / Jīntiān tiānqì bú tài lěng.', vi: 'Nóng quá rồi! / Thời tiết hôm nay không lạnh lắm.' },
+                    { zh: '他们都喜欢看电视。 / 我们都是坐出租车来的。', py: 'Tāmen dōu xǐhuan kàn diànshì. / Wǒmen dōu shì zuò chūzūchē lái de.', vi: 'Họ đều thích xem TV. / Chúng tôi đều đến bằng taxi.' },
+                    { zh: '喂，李老师在家吗？', py: 'Wèi, Lǐ lǎoshī zài jiā ma?', vi: 'A lô, thầy Lý có ở nhà không?' }
+                ]
+            },
+
+            // ================= HSK 2 (BẬC 2 - 7 NHÓM CHUYÊN ĐỀ) =================
+            {
+                id: 'g2_01', level: 2, category: '1. Trợ động từ & Thời gian, Ý chí',
+                title: 'Trợ động từ 要, 可能 & Cấu trúc 要……了, 都……了',
+                formula: '要 + V (muốn/cần) · 可能 + V (có lẽ) · (快)要 + V/Adj + 了 (sắp... rồi) · 都 + Thời gian/Tuổi + 了 (đã... rồi)',
+                explanation: '要 diễn đạt ý chí hoặc sự cần thiết; 可能 biểu thị phỏng đoán; 要……了 / 快要……了 diễn tả sự việc sắp xảy ra ngay lập tức; 都……了 nhấn mạnh thời gian muộn hoặc tuổi tác với ngữ khí thúc giục.',
+                examples: [
+                    { zh: '王力要学习英语。 / 你可能不认识他。', py: 'Wáng Lì yào xuéxí Yīngyǔ. / Nǐ kěnéng bù rènshi tā.', vi: 'Vương Lực muốn học tiếng Anh. / Bạn có thể không quen biết anh ấy.' },
+                    { zh: '火车要来了。 / 新的一年快要到了。', py: 'Huǒchē yào lái le. / Xīn de yī nián kuàiyào dào le.', vi: 'Tàu hỏa sắp đến rồi. / Năm mới sắp đến rồi.' },
+                    { zh: '都8点了，快点儿起床吧。 / 你都十岁了，可以自己洗衣服了。', py: 'Dōu bā diǎn le, kuài diǎnr qǐchuáng ba. / Nǐ dōu shí suì le, kěyǐ zìjǐ xǐ yīfu le.', vi: 'Đã 8 giờ rồi, mau dậy đi. / Bạn đã 10 tuổi rồi, có thể tự giặt quần áo rồi.' }
+                ]
+            },
+            {
+                id: 'g2_02', level: 2, category: '2. Hệ thống Phó từ HSK 2',
+                title: 'Phó từ 最 (nhất), 有点儿 (hơi - tiêu cực), 真 (thật), 还 (còn/khá), 就 (sớm/kết luận), 再 (lặp lại)',
+                formula: '最 + Adj/V tâm lý · 有点儿 + Adj (tiêu cực) · 真 + Adj · 还 + Adj / 还在+V · 就 (sớm/vậy thì) · 再 + V (tương lai)',
+                explanation: '有点儿 mang sắc thái không hài lòng; 就 nhấn mạnh hành động xảy ra sớm hơn dự kiến hoặc rút ra kết luận; 再 chỉ hành động lặp lại chưa xảy ra; 还 chỉ trạng thái vẫn tiếp diễn hoặc mức độ chấp nhận được.',
+                examples: [
+                    { zh: '大卫的汉语最好。 / 今天天气有点儿冷。', py: 'Dàwèi de Hànyǔ zuì hǎo. / Jīntiān tiānqì yǒudiǎnr lěng.', vi: 'Tiếng Hán của Đại Vệ tốt nhất. / Hôm nay thời tiết hơi lạnh.' },
+                    { zh: '你女儿的房间真漂亮！ / 今天还挺冷的。', py: 'Nǐ nǚ\'ér de fángjiān zhēn piàoliang! / Jīntiān hái tǐng lěng de.', vi: 'Phòng con gái bạn thật đẹp! / Hôm nay cũng khá lạnh đấy.' },
+                    { zh: '电影七点开始，他六点就来了。 / 既然不喜欢，那就辞职吧。', py: 'Diànyǐng qī diǎn kāishǐ, tā liù diǎn jiù lái le. / Jìrán bù xǐhuan, nà jiù cízhí ba.', vi: 'Phim 7 giờ chiếu, 6 giờ anh ấy đã đến rồi. / Đã không thích thì nghỉ việc đi.' },
+                    { zh: '你再看看这本书。 / 八点了，他还在睡觉。', py: 'Nǐ zài kànkan zhè běn shū. / Bā diǎn le, tā hái zài shuìjiào.', vi: 'Bạn xem lại cuốn sách này đi. / 8 giờ rồi, anh ấy vẫn đang ngủ.' }
+                ]
+            },
+            {
+                id: 'g2_03', level: 2, category: '3. Giới từ & Trợ từ quan trọng',
+                title: 'Giới từ 离, 对, 从, 往 · Trợ từ 着, 过, 呢 (cuối câu), 的 (danh từ hóa), 一下',
+                formula: 'A 离 B + Xa/Gần · 对 + N + 好/有帮助 · 从 A 到 B · 往 + Hướng + V · V + 着/过/一下',
+                explanation: '离 đo khoảng cách; 对 chỉ đối tượng tác động; 从…到… chỉ mốc bắt đầu-kết thúc; 往 chỉ phương hướng; 着 chỉ trạng thái duy trì; 过 chỉ trải nghiệm quá khứ; 一下 làm mềm/rút ngắn động tác.',
+                examples: [
+                    { zh: '我家离学校很远。 / 跑步对身体很好。', py: 'Wǒ jiā lí xuéxiào hěn yuǎn. / Pǎobù duì shēntǐ hěn hǎo.', vi: 'Nhà tôi cách trường rất xa. / Chạy bộ rất tốt cho sức khỏe.' },
+                    { zh: '从这儿往前走，就是我们学校。 / 商店从九点开到六点。', py: 'Cóng zhèr wǎng qián zǒu, jiù shì wǒmen xuéxiào. / Shāngdiàn cóng jiǔ diǎn kāi dào liù diǎn.', vi: 'Từ đây đi thẳng về phía trước là trường chúng tôi. / Cửa hàng mở từ 9 giờ đến 6 giờ.' },
+                    { zh: '门开着。 / 我看过那个电影。 / 我看一下。', py: 'Mén kāi zhe. / Wǒ kàn guo nàge diànyǐng. / Wǒ kàn yíxià.', vi: 'Cửa đang mở. / Tôi đã từng xem phim đó. / Tôi xem một chút.' },
+                    { zh: '时间还早呢。 / 这本书不是我的。', py: 'Shíjiān hái zǎo ne. / Zhè běn shū bú shì wǒ de.', vi: 'Thời gian vẫn còn sớm đấy. / Cuốn sách này không phải của tôi.' }
+                ]
+            },
+            {
+                id: 'g2_04', level: 2, category: '4. Cấu trúc câu đặc biệt HSK 2',
+                title: 'Câu kiêm ngữ (请/让/叫), So sánh 比, Cầu khiến 不要/别, Vì...nên / Tuy...nhưng, Định ngữ 的',
+                formula: 'S + 请/让/叫 + O + V · A 比 B + Adj (+ Số lượng) · 不要/别 + V + 了 · 因为…所以… · 虽然…但是… · Cụm V + 的 + N',
+                explanation: 'Câu kiêm ngữ dùng 请/让/叫 khiến ai làm gì; câu 比 so sánh hơn kém (có thể thêm chênh lệch cụ thể phía sau tính từ); 不要/别…了 dùng khuyên ngăn; cụm động từ làm định ngữ phải có 的 trước danh từ trung tâm.',
+                examples: [
+                    { zh: '老师让我写汉字。 / 别玩手机了！', py: 'Lǎoshī ràng wǒ xiě Hànzì. / Bié wán shǒujī le!', vi: 'Giáo viên bảo tôi viết chữ Hán. / Đừng chơi điện thoại nữa!' },
+                    { zh: '西瓜比苹果贵两块钱。 / 他比我跑得快得多。', py: 'Xīguā bǐ píngguǒ guì liǎng kuài qián. / Tā bǐ wǒ pǎo de kuài de duō.', vi: 'Dưa hấu đắt hơn táo 2 tệ. / Anh ấy chạy nhanh hơn tôi nhiều.' },
+                    { zh: '因为天气不好，所以我没去商店。 / 虽然汉语很难，但是我很喜欢。', py: 'Yīnwèi tiānqì bù hǎo, suǒyǐ wǒ méi qù shāngdiàn. / Suīrán Hànyǔ hěn nán, dànshì wǒ hěn xǐhuan.', vi: 'Vì thời tiết xấu nên tôi không đi cửa hàng. / Tuy tiếng Hán khó nhưng tôi rất thích.' },
+                    { zh: '新买的自行车 / 和你一起唱歌的人 / 睡觉的时候请保持安静。', py: 'Xīn mǎi de zìxíngchē / Hé nǐ yìqǐ chànggē de rén / Shuìjiào de shíhou qǐng bǎochí ānjìng.', vi: 'Xe đạp mới mua / Người hát cùng bạn / Khi ngủ xin giữ yên lặng.' }
+                ]
+            },
+            {
+                id: 'g2_05', level: 2, category: '5. Câu hỏi & Đại từ nghi vấn HSK 2',
+                title: '是不是, ……好吗?, Phản vấn 不是……吗?, Đại từ 每, Hỏi mức độ 多, Hỏi lý do 怎么',
+                formula: '是不是 + Vị ngữ? · Đề xuất + 好吗? · 不是……吗? · 每 + Lượng từ + 都 · 多 + Adj (cao/to/xa)? · 怎么 + Không/Phủ định?',
+                explanation: '是不是 dùng để xác nhận phỏng đoán; 不是……吗 biểu thị phản vấn nhắc nhở; 每 thường đi với 都; 多+Adj hỏi kích thước/tuổi tác; 怎么 đứng trước phủ định để hỏi nguyên nhân đầy ngạc nhiên.',
+                examples: [
+                    { zh: '你很少生病，是不是喜欢运动？ / 我们一起去吃饭，好吗？', py: 'Nǐ hěn shǎo shēngbìng, shì bú shì xǐhuan yùndòng? / Wǒmen yìqǐ qù chī fàn, hǎo ma?', vi: 'Bạn ít khi ốm, có phải thích vận động không? / Chúng ta cùng đi ăn cơm nhé?' },
+                    { zh: '不是今天没有雨吗？ / 山姆每年都去中国旅游。', py: 'Bú shì jīntiān méiyǒu yǔ ma? / Shānmǔ měi nián dōu qù Zhōngguó lǚyóu.', vi: 'Không phải hôm nay không mưa sao? / Sam mỗi năm đều đi Trung Quốc du lịch.' },
+                    { zh: '他儿子多高？ / 你今天怎么不高兴？', py: 'Tā érzi duō gāo? / Nǐ jīntiān zěnme bù gāoxìng?', vi: 'Con trai anh ấy cao bao nhiêu? / Hôm nay sao bạn không vui?' }
+                ]
+            },
+            {
+                id: 'g2_06', level: 2, category: '6. Hệ thống Bổ ngữ HSK 2',
+                title: 'Bổ ngữ Kết quả (见/到/完/懂/错), Bổ ngữ Trạng thái (得) & Bổ ngữ Tần suất (次)',
+                formula: 'V + 见/到/完/懂/错 · V + 得 + (rất) + Adj · V + (过/了) + Số lần + 次',
+                explanation: 'Bổ ngữ kết quả nêu rõ kết quả của hành động; bổ ngữ trạng thái dùng 得 nối động từ với tính từ miêu tả mức độ; bổ ngữ tần suất 次 đếm số lần hành động xảy ra.',
+                examples: [
+                    { zh: '我看见你的朋友了。 / 大卫找到工作了。', py: 'Wǒ kànjiàn nǐ de péngyou le. / Dàwèi zhǎodào gōngzuò le.', vi: 'Tôi nhìn thấy bạn của bạn rồi. / Đại Vệ tìm được việc làm rồi.' },
+                    { zh: '他跑得很快。 / 房间打扫得特别干净。', py: 'Tā pǎo de hěn kuài. / Fángjiān dǎsǎo de tèbié gānjìng.', vi: 'Anh ấy chạy rất nhanh. / Phòng được dọn đặc biệt sạch sẽ.' },
+                    { zh: '我们看过三次电影。', py: 'Wǒmen kàn guo sān cì diànyǐng.', vi: 'Chúng tôi đã xem phim 3 lần rồi.' }
+                ]
+            },
+            {
+                id: 'g2_07', level: 2, category: '7. Thứ tự & Hình thức lặp lại',
+                title: 'Số thứ tự 第…… · Lặp lại động từ (VV / V一V) · Lặp lại lượng từ (AA)',
+                formula: '第 + Số + Lượng từ + N · V + V (thử/nhẹ nhàng) · Lượng từ lặp lại AA + 都 (mỗi/từng... đều)',
+                explanation: '第 đặt trước số đếm tạo số thứ tự; động từ lặp lại làm giảm nhẹ ngữ khí, mang ý làm thử trong thời gian ngắn; lượng từ lặp lại AA mang nghĩa "mỗi cái/từng cái đều".',
+                examples: [
+                    { zh: '第一本书 / 第二次跳舞', py: 'Dì yī běn shū / Dì èr cì tiàowǔ', vi: 'Cuốn sách thứ nhất / Lần múa thứ hai' },
+                    { zh: '我看看你的新手机。 / 让我想想再回答。', py: 'Wǒ kànkan nǐ de xīn shǒujī. / Ràng wǒ xiǎngxiang zài huídá.', vi: 'Tôi xem thử điện thoại mới của bạn. / Để tôi nghĩ một chút rồi trả lời.' },
+                    { zh: '这些苹果个个都很甜。 / 衣服件件都很漂亮。', py: 'Zhèxiē píngguǒ gègè dōu hěn tián. / Yīfu jiànjiàn dōu hěn piàoliang.', vi: 'Những quả táo này quả nào cũng ngọt. / Quần áo cái nào cũng đẹp.' }
+                ]
+            },
+
+            // ================= HSK 3 (BẬC 3 - 9 NHÓM CHUYÊN ĐỀ) =================
+            {
+                id: 'g3_01', level: 3, category: '1. Hệ thống Bổ ngữ HSK 3',
+                title: 'Bổ ngữ Kết quả 好 · Bổ ngữ Phương hướng Đơn & Kép (上/下/进/出/回/过/起 + 来/去)',
+                formula: 'V + 好 (hoàn thành thỏa đáng) · V + 上/下/进/出/回/过/起 (+ 来/去)',
+                explanation: '好 đặt sau động từ biểu thị hoàn thành mỹ mãn; bổ ngữ phương hướng đơn và kép dùng 来 khi hành động hướng về phía người nói, dùng 去 khi hướng ra xa người nói. Nếu tân ngữ là danh từ chỉ nơi chốn thì đặt trước 来/去.',
+                examples: [
+                    { zh: '我吃好了。 / 你准备好了吗？', py: 'Wǒ chī hǎo le. / Nǐ zhǔnbèi hǎo le ma?', vi: 'Tôi ăn xong (no) rồi. / Bạn chuẩn bị xong chưa?' },
+                    { zh: '我们在楼上等你呢，你上来吧。 / 你把这张椅子搬过去吧。', py: 'Wǒmen zài lóushàng děng nǐ ne, nǐ shànglái ba. / Nǐ bǎ zhè zhāng yǐzi bān guòqù ba.', vi: 'Chúng tôi ở trên lầu đợi bạn, bạn lên đây đi. / Bạn chuyển ghế này qua đó đi.' },
+                    { zh: '老师拿出了一本书来。 / 小狗从房间跑出来了。', py: 'Lǎoshī ná chū le yī běn shū lái. / Xiǎogǒu cóng fángjiān pǎo chūlái le.', vi: 'Thầy giáo lấy ra một quyển sách. / Chú chó nhỏ chạy ra khỏi phòng.' }
+                ]
+            },
+            {
+                id: 'g3_02', level: 3, category: '1. Hệ thống Bổ ngữ HSK 3',
+                title: 'Bổ ngữ Khả năng (V + 得/不 + Bổ ngữ) & Bổ ngữ Trạng thái phức hợp',
+                formula: 'Khẳng định: V + 得 + BN · Phủ định: V + 不 + BN · Nghi vấn: V得BN + V不BN? · V/Adj + 得 + Cụm miêu tả',
+                explanation: 'Bổ ngữ khả năng diễn tả có đủ năng lực hoặc điều kiện để đạt được kết quả/phương hướng hay không; bổ ngữ trạng thái phức hợp dùng 得 nối động từ/tính từ với cả một mệnh đề miêu tả mức độ.',
+                examples: [
+                    { zh: '你说慢一点儿，我听得懂。 / 这个汉字太难，我写不对。', py: 'Nǐ shuō màn yīdiǎnr, wǒ tīng de dǒng. / Zhège Hànzì tài nán, wǒ xiě bù duì.', vi: 'Bạn nói chậm một chút, tôi nghe hiểu được. / Chữ Hán này khó quá, tôi viết không đúng.' },
+                    { zh: '这么多作业，你今天做得完做不完？', py: 'Zhème duō zuòyè, nǐ jīntiān zuò de wán zuò bù wán?', vi: 'Nhiều bài tập thế này, hôm nay bạn làm xong được không?' },
+                    { zh: '孩子们玩儿得不想回家。 / 他们忙得没有时间见面。', py: 'Háizimen wánr de bù xiǎng huí jiā. / Tāmen máng de méiyǒu shíjiān jiànmiàn.', vi: 'Các con chơi đến mức không muốn về nhà. / Họ bận đến mức không có thời gian gặp mặt.' }
+                ]
+            },
+            {
+                id: 'g3_03', level: 3, category: '2. Trợ từ, Động từ & Cấu trúc liên kết',
+                title: 'Trợ từ thay đổi 了, Trợ động từ 会 · Cấu trúc 越来越, 又…又…, 越A越B, 一边…一边…, 先…再…然后…',
+                formula: '越来越 + Adj/V · 又 + Adj1 + 又 + Adj2 · 越A越B · 一边V1一边V2 · 先…, 再…, 然后…',
+                explanation: '越来越 chỉ mức độ tăng dần theo thời gian; 又…又… kết hợp 2 tính chất cùng tồn tại; 一边…一边… diễn tả 2 hành động xảy ra đồng thời; 先…再…然后… sắp xếp trình tự hành động.',
+                examples: [
+                    { zh: '我以前有钱，现在没钱了。 / 你穿得那么少，会感冒的。', py: 'Wǒ yǐqián yǒu qián, xiànzài méi qián le. / Nǐ chuān de nàme shǎo, huì gǎnmào de.', vi: 'Trước đây tôi có tiền, giờ hết tiền rồi. / Bạn mặc ít thế sẽ bị cảm đấy.' },
+                    { zh: '这个问题越来越复杂。 / 这个西瓜又大又甜。 / 雨越下越大了。', py: 'Zhège wèntí yuè lái yuè fùzá. / Zhège xīguā yòu dà yòu tián. / Yǔ yuè xià yuè dà le.', vi: 'Vấn đề này càng ngày càng phức tạp. / Quả dưa hấu này vừa to vừa ngọt. / Mưa càng lúc càng to.' },
+                    { zh: '妈妈一边唱歌一边做饭。 / 我先洗完澡，然后再给你回电话。', py: 'Māma yībiān chànggē yībiān zuòfàn. / Wǒ xiān xǐ wán zǎo, ránhòu zài gěi nǐ huí diànhuà.', vi: 'Mẹ vừa hát vừa nấu cơm. / Tôi tắm xong trước, sau đó gọi lại cho bạn.' }
+                ]
+            },
+            {
+                id: 'g3_04', level: 3, category: '3. Câu điều kiện, Loại trừ & Câu chữ 把 / 被',
+                title: '除了……以外, 如果/只要/只有, 3 dạng câu chữ 把, Câu bị động 被 & Sai khiến 使/叫/让',
+                formula: '除了…以外, 都/还… · 如果/只要…, 就… · 只有…, 才… · A 把 B + V + 在/到/给/Kết quả · B 被 A + V',
+                explanation: '除了…以外 kết hợp 都 (loại trừ) hoặc 还/也 (bổ sung); 只要 đi với 就 (điều kiện đủ), 只有 đi với 才 (điều kiện duy nhất); câu chữ 把 đưa tân ngữ chịu tác động lên trước động từ và bắt buộc có thành phần phụ phía sau động từ.',
+                examples: [
+                    { zh: '除了你以外，大家都听懂了。 / 除了唱歌以外，他还喜欢跳舞。', py: 'Chúle nǐ yǐwài, dàjiā dōu tīng dǒng le. / Chúle chànggē yǐwài, tā hái xǐhuan tiàowǔ.', vi: 'Trừ bạn ra mọi người đều nghe hiểu. / Ngoài ca hát anh ấy còn thích nhảy.' },
+                    { zh: '只要我有时间，就跟你去旅游。 / 只有写完作业，才能看电视。', py: 'Zhǐyào wǒ yǒu shíjiān, jiù gēn nǐ qù lǚyóu. / Zhǐyǒu xiě wán zuòyè, cái néng kàn diànshì.', vi: 'Chỉ cần có thời gian tôi sẽ đi du lịch với bạn. / Chỉ có làm xong bài tập mới được xem TV.' },
+                    { zh: '我把照片放在你包里了。 / 我把衣服洗干净了。 / 我的自行车被偷了。', py: 'Wǒ bǎ zhàopiàn fàng zài nǐ bāo li le. / Wǒ bǎ yīfu xǐ gānjìng le. / Wǒ de zìxíngchē bèi tōu le.', vi: 'Tôi để ảnh vào túi bạn rồi. / Tôi giặt sạch quần áo rồi. / Xe đạp của tôi bị trộm mất rồi.' },
+                    { zh: '读书使我快乐。 / 考试让我很紧张。', py: 'Dúshū shǐ wǒ kuàilè. / Kǎoshì ràng wǒ hěn jǐnzhāng.', vi: 'Đọc sách khiến tôi vui vẻ. / Kỳ thi khiến tôi rất căng thẳng.' }
+                ]
+            },
+            {
+                id: 'g3_05', level: 3, category: '4. Hành động liên tiếp, Đồng thời & Tồn hiện',
+                title: 'V1 + 了 + 就 + V2 · V1 + 着 + V2 (đồng thời) · Câu tồn hiện (Nơi chốn + V + 着 + N)',
+                formula: 'S + V1 + 了 + 就 + V2 · S + V1 + 着 + V2 + O2 · Nơi chốn + V + 着 + Cụm danh từ',
+                explanation: 'V1+了+就+V2 chỉ hai hành động nối tiếp ngay lập tức; V1+着+V2 miêu tả tư thế/trạng thái kèm theo khi làm hành động chính; câu tồn hiện nêu vị trí đặt/để/treo vật gì đó.',
+                examples: [
+                    { zh: '我下了课就吃饭。 / 妈妈起了就做早饭。', py: 'Wǒ xià le kè jiù chī fàn. / Māma qǐ le jiù zuò zǎofàn.', vi: 'Tôi tan học là ăn cơm ngay. / Mẹ thức dậy là nấu bữa sáng ngay.' },
+                    { zh: '小丽站着跟同事聊天儿。 / 她总是笑着跟客人说话。', py: 'Xiǎo Lì zhàn zhe gēn tóngshì liáotiānr. / Tā zǒng shì xiào zhe gēn kèrén shuōhuà.', vi: 'Tiểu Lệ đứng trò chuyện với đồng nghiệp. / Cô ấy luôn cười nói với khách hàng.' },
+                    { zh: '桌子上放着一杯咖啡。 / 冰箱里放着很多水果。', py: 'Zhuōzi shàng fàng zhe yī bēi kāfēi. / Bīngxiāng lǐ fàng zhe hěn duō shuǐguǒ.', vi: 'Trên bàn đặt một tách cà phê. / Trong tủ lạnh để rất nhiều hoa quả.' }
+                ]
+            },
+            {
+                id: 'g3_06', level: 3, category: '5. So sánh, Phản vấn & Đại từ phiếm chỉ',
+                title: 'A 跟 B (不) 一样 · A 比 B + Adj + 一点儿/得多/多了 · Phản vấn 能……吗 · Đại từ nghi vấn dùng linh hoạt',
+                formula: 'A 跟 B 一样 (+ Adj) · A 比 B + Adj + 一点儿/得多/多了 · 能……吗? · 什么…就…什么 / 谁都…',
+                explanation: '跟…一样 so sánh bằng; 比 kết hợp 一点儿 (một chút) hoặc 得多/多了 (nhiều); 能……吗 phủ định ngược; đại từ nghi vấn lặp lại hoặc đi với 都/也 để chỉ đối tượng bất kỳ hoặc toàn bộ.',
+                examples: [
+                    { zh: '她的汉语说得跟中国人一样好。 / 数学比历史难多了。', py: 'Tā de Hànyǔ shuō de gēn Zhōngguó rén yīyàng hǎo. / Shùxué bǐ lìshǐ nán duō le.', vi: 'Tiếng Hán của cô ấy nói hay như người Trung Quốc. / Toán khó hơn Lịch sử nhiều.' },
+                    { zh: '你不做作业，也不练习，能学好吗？', py: 'Nǐ bù zuò zuòyè, yě bù liànxí, néng xué hǎo ma?', vi: 'Bạn không làm bài tập cũng không luyện tập, làm sao học tốt được?' },
+                    { zh: '什么东西便宜我就买什么。 / 谁都喜欢小丽。 / 没什么问题。', py: 'Shénme dōngxi piányi wǒ jiù mǎi shénme. / Shéi dōu xǐhuan Xiǎo Lì. / Méi shénme wèntí.', vi: 'Cái gì rẻ tôi mua cái đó. / Ai cũng thích Tiểu Lệ. / Không có vấn đề gì.' }
+                ]
+            },
+            {
+                id: 'g3_07', level: 3, category: '6. Thời lượng, Số ước lượng & Mức độ',
+                title: 'Bổ ngữ thời lượng (V + 了 + Thời gian + O + 了) · Số ước lượng (二三 / 左右) · 极了 · 对……感兴趣',
+                formula: 'S + V + 了 + Khoảng thời gian + (O) + 了 · Số liên tiếp (三四) / Số + 左右 · Adj + 极了 · 对 + N + 感兴趣',
+                explanation: 'Khi động từ mang tân ngữ và chỉ hành động đã kéo dài bao lâu và vẫn tiếp tục, cần lặp lại động từ hoặc đặt thời lượng giữa V và tân ngữ kèm hai chữ 了. 极了 đặt sau tính từ chỉ mức độ cực cao.',
+                examples: [
+                    { zh: '我学习了两年汉语了。 / 我们在这儿坐了半个小时了。', py: 'Wǒ xuéxí le liǎng nián Hànyǔ le. / Wǒmen zài zhèr zuò le bàn gè xiǎoshí le.', vi: 'Tôi đã học tiếng Hán được hai năm rồi. / Chúng tôi ngồi đây nửa tiếng rồi.' },
+                    { zh: '你每天都喝三四杯咖啡了。 / 周末我一般十点左右起床。', py: 'Nǐ měitiān dōu hē sān sì bēi kāfēi le. / Zhōumò wǒ yībān shí diǎn zuǒyòu qǐchuáng.', vi: 'Ngày nào bạn cũng uống 3-4 ly cà phê rồi. / Cuối tuần tôi thường dậy khoảng 10 giờ.' },
+                    { zh: '我的小狗可爱极了。 / 他们对电影不感兴趣。', py: 'Wǒ de xiǎo gǒu kě\'ài jíle. / Tāmen duì diànyǐng bù gǎn xìngqù.', vi: 'Chó nhỏ của tôi đáng yêu vô cùng. / Họ không hứng thú với phim ảnh.' }
+                ]
+            },
+            {
+                id: 'g3_08', level: 3, category: '7. Phủ định tuyệt đối, Điệp âm & Mở rộng 出来/起来',
+                title: 'Phủ định tuyệt đối (一 + Lượng từ + N + 也/都 + 不/没) · Điệp âm AA的 / ABAB · 出来 / 起来 mở rộng',
+                formula: '一 + Lượng từ/点儿 + N + 也/都 + 不/没 + V · Adj đơn âm AA的 · V hai âm tiết ABAB · V + 出来/起来',
+                explanation: '一…也/都+不/没 nhấn mạnh phủ định hoàn toàn ("một chút cũng không"); tính từ đơn âm lặp lại AA的 tăng tính miêu tả; động từ hai âm tiết lặp lại dạng ABAB (không thêm 一); 出来 chỉ sự lộ ra/nhận ra, 起来 chỉ bắt đầu hoặc nhớ lại.',
+                examples: [
+                    { zh: '我一点儿东西也不想吃。 / 他一点儿也不累。', py: 'Wǒ yīdiǎn dōngxi yě bù xiǎng chī. / Tā yīdiǎn yě bù lèi.', vi: 'Một chút đồ ăn tôi cũng không muốn ăn. / Anh ấy một chút cũng không mệt.' },
+                    { zh: '你送的红红的花，我很喜欢。 / 有时间你帮助帮助他吧。', py: 'Nǐ sòng de hónghóng de huā, wǒ hěn xǐhuan. / Yǒu shíjiān nǐ bāngzhù bāngzhù tā ba.', vi: 'Bó hoa đỏ tươi bạn tặng tôi rất thích. / Có thời gian bạn giúp đỡ anh ấy chút nhé.' },
+                    { zh: '照片洗出来了。 / 你能想起来那是什么时候的事吗？', py: 'Zhàopiàn xǐ chūlái le. / Nǐ néng xiǎng qǐlái nà shì shénme shíhòu de shì ma?', vi: 'Ảnh đã rửa ra rồi. / Bạn có nhớ lại được chuyện đó xảy ra lúc nào không?' }
+                ]
+            },
+            {
+                id: 'g3_09', level: 3, category: '8. Phân biệt các cặp từ dễ nhầm HSK 3',
+                title: 'Phân biệt: 还是 / 或者 · 又 / 再 · 刚 / 刚才 · 才 / 就 · Liên từ 那 & Giới từ 关于',
+                formula: '还是 (câu hỏi) vs 或者 (trần thuật) · 又 (đã lặp lại) vs 再 (chưa lặp lại) · 刚才 (danh từ) vs 刚 (phó từ) · 才 (muộn) vs 就 (sớm)',
+                explanation: '还是 dùng trong câu hỏi lựa chọn, 或者 dùng trong câu kể; 又 chỉ hành động đã lặp lại, 再 chỉ hành động sắp lặp lại; 刚才 đứng trước hoặc sau chủ ngữ, 刚 chỉ đứng trước động từ; 才 nhấn mạnh muộn/khó khăn, 就 nhấn mạnh sớm/thuận lợi.',
+                examples: [
+                    { zh: '你喝咖啡还是喝茶？ / 晴天或者阴天都可以。', py: 'Nǐ hē kāfēi háishì hē chá? / Qíngtiān huòzhě yīntiān dōu kěyǐ.', vi: 'Bạn uống cà phê hay trà? / Trời nắng hoặc trời râm đều được.' },
+                    { zh: '下午怎么又喝了一杯？ / 再吃一点儿吧。', py: 'Xiàwǔ zěnme yòu hē le yī bēi? / Zài chī yīdiǎn ba.', vi: 'Chiều sao lại uống thêm một ly nữa rồi? / Ăn thêm một chút nữa đi.' },
+                    { zh: '刚才我喝了一杯咖啡。 / 我刚喝完一杯咖啡。', py: 'Gāngcái wǒ hē le yī bēi kāfēi. / Wǒ gāng hē wán yī bēi kāfēi.', vi: 'Vừa rồi tôi uống một tách cà phê. / Tôi vừa mới uống xong một tách cà phê.' },
+                    { zh: '八点上课，他九点才起来。 / 关于中国文化的电影。', py: 'Bā diǎn shàngkè, tā jiǔ diǎn cái qǐlái. / Guānyú Zhōngguó wénhuà de diànyǐng.', vi: '8 giờ vào học, 9 giờ anh ấy mới dậy. / Phim về văn hóa Trung Quốc.' }
+                ]
+            },
+
+            // ================= HSK 4 (BẬC 4 - 12 NHÓM CHUYÊN ĐỀ) =================
+            {
+                id: 'g4_01', level: 4, category: '1. Quan hệ Tăng tiến & Bổ sung',
+                title: '不仅…而且/还… · 另外 · 再说 · 并且',
+                formula: '不仅 + Vế 1, 而且/还 + Vế 2 · 另外 (đại từ / phó từ / liên từ) · 再说 (gác lại / hơn nữa) · V1/Adj1 + 并且 + V2/Adj2',
+                explanation: '不仅…而且/还… nối hai vế tăng tiến ("không những... mà còn..."); 另外 vừa là đại từ ("cái khác"), vừa là phó từ/liên từ ("ngoài ra"); 再说 vừa có nghĩa "để sau hãy nói" vừa làm liên từ bổ sung lý do; 并且 nối hai động từ hoặc tính từ đồng đẳng.',
+                examples: [
+                    { zh: '不仅足球踢得好，而且他也非常热情。', py: 'Bùjǐn zúqiú tī de hǎo, érqiě tā yě fēicháng rèqíng.', vi: 'Không chỉ đá bóng giỏi, mà anh ấy còn rất nhiệt tình.' },
+                    { zh: '这本书不好看，我们看另外的吧。 / 另外，环境也很不错。', py: 'Zhè běn shū bù hǎokàn, wǒmen kàn lìngwài de ba. / Lìngwài, huánjìng yě hěn bùcuò.', vi: 'Cuốn sách này không hay, ta xem cuốn khác đi. / Ngoài ra, không gian cũng rất tuyệt.' },
+                    { zh: '现在下着大雨，再说你又没带伞，就别出去了。 / 家具全，并且价格也便宜。', py: 'Xiànzài xià zhe dàyǔ, zàishuō nǐ yòu méi dài sǎn, jiù bié chūqù le. / Jiājù quán, bìngqiě jiàgé yě piányi.', vi: 'Đang mưa to, hơn nữa bạn lại không mang ô, đừng ra ngoài nữa. / Đủ nội thất, hơn nữa giá cũng rẻ.' }
+                ]
+            },
+            {
+                id: 'g4_02', level: 4, category: '2. Quan hệ Nhượng bộ & Tương phản',
+                title: '即使…也… · 尽管 · 却 · 可是 · 然而 · 相反 · 倒',
+                formula: '即使 + Giả định, 也 + Kết quả · 尽管 + Sự thật, 仍然/还是… · S + 却 + V · 可是 / 然而 · 相反 · S + 倒 + V',
+                explanation: '即使…也… giả định nhượng bộ ("cho dù... cũng..."); 尽管 thừa nhận sự thật ("mặc dù"); 却 là phó từ đặt sau chủ ngữ biểu thị chuyển ý nhẹ; 然而 mang sắc thái văn viết; 相反 nêu ý trái ngược hoàn toàn; 倒 biểu thị sự việc trái với dự đoán thông thường.',
+                examples: [
+                    { zh: '即使明天下雨，我们也要去爬山。 / 尽管是一场误会，他仍然不开心。', py: 'Jíshǐ míngtiān xià yǔ, wǒmen yě yào qù páshān. / Jǐnguǎn shì yī chǎng wùhuì, tā réngrán bù kāixīn.', vi: 'Cho dù ngày mai trời mưa, chúng tôi vẫn đi leo núi. / Mặc dù là hiểu lầm, anh ấy vẫn không vui.' },
+                    { zh: '很多人住在一个楼里，但却从来没说过话。 / 失败了很多次，然而一直没有放弃。', py: 'Hěn duō rén zhù zài yī gè lóu lǐ, dàn què cónglái méi shuō guò huà. / Shībài le hěnduō cì, rán\'ér yīzhí méiyǒu fàngqì.', vi: 'Nhiều người sống cùng tòa nhà nhưng lại chưa từng nói chuyện. / Thất bại nhiều lần song vẫn không bỏ cuộc.' },
+                    { zh: '危机没有削弱团队，相反，让大家更加团结了。 / 你说他笨？我倒觉得他很聪明。', py: 'Wēijī méiyǒu xuēruò tuánduì, xiāngfǎn, ràng dàjiā gèngjiā tuánjié le. / Nǐ shuō tā bèn? Wǒ dào juéde tā hěn cōngming.', vi: 'Khủng hoảng không làm yếu đội ngũ, ngược lại khiến mọi người đoàn kết hơn. / Bạn nói anh ấy ngốc? Tôi lại thấy anh ấy rất thông minh.' }
+                ]
+            },
+            {
+                id: 'g4_03', level: 4, category: '3. Quan hệ Điều kiện & Giả thiết',
+                title: '要是…, 就… · 否则 · 不管 / 无论……都/也… · 再……也……',
+                formula: '要是 + Giả thiết, 就 + Kết quả · Vế 1, 否则 + Hậu quả xấu · 不管/无论 + Đại từ nghi vấn/A还是B + 都/也 · 再 + Adj/V + 也…',
+                explanation: '要是 dùng trong khẩu ngữ tương đương 如果 ("nếu như"); 否则 ("nếu không thì") cảnh báo kết quả tiêu cực; 不管/无论 đi với đại từ nghi vấn hoặc câu hỏi chính phản; 再+Adj/V+也 biểu thị nhượng bộ cực độ ("dù có... đi nữa cũng...").',
+                examples: [
+                    { zh: '要是明天下雨，我们就不去公园了。 / 要认真复习，否则会做的题也没时间做了。', py: 'Yàoshì míngtiān xià yǔ, wǒmen jiù bù qù gōngyuán le. / Yào rènzhēn fùxí, fǒuzé huì zuò de tí yě méi shíjiān zuò le.', vi: 'Nếu ngày mai trời mưa thì ta không đi công viên nữa. / Phải ôn tập nghiêm túc, nếu không bài làm được cũng không kịp giờ.' },
+                    { zh: '不管做什么事都非常认真。 / 无论你去不去，都请通知我一声。', py: 'Bùguǎn zuò shénme shì dōu fēicháng rènzhēn. / Wúlùn nǐ qù bu qù, dōu qǐng tōngzhī wǒ yīshēng.', vi: 'Bất kể làm việc gì cũng rất nghiêm túc. / Bất kể bạn có đi hay không cũng hãy báo tôi một tiếng.' },
+                    { zh: '事情已经发生了，你再后悔也无法改变。', py: 'Shìqing yǐjīng fāshēng le, nǐ zài hòuhuǐ yě wúfǎ gǎibiàn.', vi: 'Chuyện đã xảy ra rồi, bạn có hối hận nữa cũng không thể thay đổi.' }
+                ]
+            },
+            {
+                id: 'g4_04', level: 4, category: '4. Quan hệ Nguyên nhân - Kết quả',
+                title: '因此 · 由于 · 既然……就/也/还…… · 于是 · 结果',
+                formula: 'Nguyên nhân, 因此 + Kết quả · 由于 + Nguyên nhân, Kết quả · 既然 + Sự thật đã rõ, 就… · Vế 1, 于是 + Hành động tiếp theo · 结果',
+                explanation: '因此 ("vì vậy") dùng nối vế kết quả; 由于 ("do/bởi vì") thường đứng đầu câu văn viết; 既然 ("một khi đã/vì đã") dựa vào tiền đề đã biết để suy ra đề nghị ở vế sau; 于是 biểu thị hành động tiếp nối tự nhiên; 结果 nêu kết cục cuối cùng.',
+                examples: [
+                    { zh: '做好小事是完成大事的第一步，因此，件件小事都应该重视。 / 由于各种原因，我们不得不改变计划。', py: 'Zuò hǎo xiǎo shì shì wánchéng dà shì de dì yī bù, yīncǐ, jiànjiàn xiǎo shì dōu yīnggāi zhòngshì. / Yóuyú gèzhǒng yuányīn, wǒmen bùdébù gǎibiàn jìhuà.', vi: 'Làm tốt việc nhỏ là bước đầu hoàn thành việc lớn, vì thế mỗi việc nhỏ đều nên coi trọng. / Do nhiều nguyên nhân, chúng tôi buộc phải đổi kế hoạch.' },
+                    { zh: '既然大家都同意这个方案，我们就马上开始吧。', py: 'Jìrán dàjiā dōu tóngyì zhège fāng\'àn, wǒmen jiù mǎshàng kāishǐ ba.', vi: 'Vì mọi người đều đồng ý phương án này rồi, chúng ta bắt đầu ngay đi.' },
+                    { zh: '妹妹出生那天下了场大雪，于是爸妈给她取名叫夏雪。 / 找了半天钥匙，结果发现就在口袋里。', py: 'Mèimei chūshēng nà tiān xià le chǎng dà xuě, yúshì bàmā gěi tā qǔ míng jiào Xiàxuě. / Zhǎo le bàntiān yàoshi, jiéguǒ fāxiàn jiù zài kǒudài lǐ.', vi: 'Ngày em gái sinh ra trời rơi tuyết lớn, thế là bố mẹ đặt tên là Hạ Tuyết. / Tìm chìa khóa mãi, rốt cuộc phát hiện nằm ngay trong túi.' }
+                ]
+            },
+            {
+                id: 'g4_05', level: 4, category: '5. Phó từ Thời gian, Tần suất & Tiếp nối',
+                title: '从来 (từ trước tới nay) · 往往 (thường) · 偶尔 (thỉnh thoảng) · 仍然 (vẫn) · 接着 (tiếp theo) · 同时 (đồng thời)',
+                formula: '从来 + 不/没 + V · 往往 + Quy luật · 偶尔 + V · 仍然 + Adj/V · V1, 接着 + V2 · V1, 同时也 + V2',
+                explanation: '从来 thường đi với phủ định 不/没; 往往 chỉ quy luật có điều kiện trong quá khứ (không dùng cho tương lai); 偶尔 chỉ tần suất rất thấp; 仍然 nhấn mạnh trạng thái không thay đổi; 接着 nối hai hành động liền kề; 同时 chỉ hai việc song song.',
+                examples: [
+                    { zh: '我从来没去过日本。 / 他往往工作到深夜。 / 他只是偶尔来看看父母。', py: 'Wǒ cónglái méi qù guo Rìběn. / Tā wǎngwǎng gōngzuò dào shēnyè. / Tā zhǐshì ǒu\'ěr lái kànkan fùmǔ.', vi: 'Tôi chưa từng đi Nhật Bản bao giờ. / Anh ấy thường làm việc đến khuya. / Anh ấy chỉ thỉnh thoảng về thăm bố mẹ.' },
+                    { zh: '虽然遇到了困难，但他仍然非常乐观。 / 他吃完晚饭，接着又开始工作了。', py: 'Suīrán yùdào le kùnnán, dàn tā réngrán fēicháng lèguān. / Tā chī wán wǎnfàn, jiēzhe yòu kāishǐ gōngzuò le.', vi: 'Tuy gặp khó khăn nhưng anh ấy vẫn rất lạc quan. / Anh ấy ăn tối xong, tiếp theo lại bắt đầu làm việc.' },
+                    { zh: '我们要发展经济，同时也必须保护环境。', py: 'Wǒmen yào fāzhǎn jīngjì, tóngshí yě bìxū bǎohù huánjìng.', vi: 'Chúng ta cần phát triển kinh tế, đồng thời cũng phải bảo vệ môi trường.' }
+                ]
+            },
+            {
+                id: 'g4_06', level: 4, category: '6. Phó từ Mức độ & Khẳng định / Phủ định',
+                title: '挺…的 · 差不多 / 几乎 · 大概 · 并 (nhấn mạnh phủ định) · 肯定 · 确实 · 够',
+                formula: '挺 + Adj + 的 · 差不多 / 几乎 · 大概 + Ước đoán · 并 + 不/没 · 肯定 / 确实 · 够 + Adj + 的',
+                explanation: '挺…的 diễn tả mức độ khá/rất tự nhiên; 差不多 và 几乎 nghĩa là gần như/xấp xỉ; 大概 biểu thị ước chừng; 并 đặt trước 不/没 để bác bỏ hiểu lầm; 肯定/确实 nhấn mạnh tính xác thực; 够 làm phó từ chỉ mức độ cao.',
+                examples: [
+                    { zh: '那家饭馆味道挺好的。 / 他俩差不多高。 / 大概需要一个小时。', py: 'Nà jiā fànguǎn wèidào tǐng hǎo de. / Tā liǎ chàbùduō gāo. / Dàgài xūyào yī gè xiǎoshí.', vi: 'Quán ăn đó hương vị khá ngon. / Hai người họ cao gần bằng nhau. / Khoảng cần một tiếng đồng hồ.' },
+                    { zh: '我以为做生意很简单，后来才发现其实并不容易。 / 你放心吧，我肯定按时到。', py: 'Wǒ yǐwéi zuò shēngyì hěn jiǎndān, hòulái cái fāxiàn qíshí bìng bù róngyì. / Nǐ fàngxīn ba, wǒ kěndìng ànshí dào.', vi: 'Tôi tưởng kinh doanh dễ, sau mới phát hiện thực ra hoàn toàn không dễ. / Bạn yên tâm, tôi chắc chắn đến đúng giờ.' },
+                    { zh: '确实，这个方案更节省成本。 / 你今天看起来够漂亮的！', py: 'Quèshí, zhège fāng\'àn gèng jiéshěng chéngběn. / Nǐ jīntiān kàn qǐlái gòu piàoliang de!', vi: 'Quả thực phương án này tiết kiệm chi phí hơn. / Hôm nay trông bạn thật là xinh đẹp!' }
+                ]
+            },
+            {
+                id: 'g4_07', level: 4, category: '7. Đánh giá, Phán đoán & Cảm thán',
+                title: '正好 · 本来 · 原来 · 实际/实际上 · 尤其 · 竟然 · 难道 · 究竟 / 到底 · 可不是',
+                formula: '正好 (vừa khéo) · 本来 (vốn dĩ) · 原来 (thì ra / ban đầu) · 实际上 · 尤其 · 竟然 (không ngờ) · 难道…吗? · 究竟/到底 · 可不是',
+                explanation: '本来 chỉ lẽ thường ban đầu; 原来 diễn tả sự ngạc nhiên khi chợt nhận ra sự thật ("thì ra là..."); 竟然 bày tỏ sự bất ngờ ngoài dự đoán; 难道 dùng trong câu hỏi phản vấn ("chẳng lẽ..."); 究竟/到底 truy vấn đến cùng ("rốt cuộc"); 可不是 bày tỏ sự đồng tình mạnh mẽ.',
+                examples: [
+                    { zh: '商场正好在打折，我们买一台吧。 / 这件事情本来应该听他的。', py: 'Shāngchǎng zhènghǎo zài dǎzhé, wǒmen mǎi yī tái ba. / Zhè jiàn shìqing běnlái yīnggāi tīng tā de.', vi: 'Trung tâm thương mại vừa hay đang giảm giá, ta mua một chiếc đi. / Việc này vốn dĩ nên nghe lời anh ấy.' },
+                    { zh: '原来是你！我还以为是小王呢。 / 他说自己很忙，实际上只是在玩游戏。', py: 'Yuánlái shì nǐ! Wǒ hái yǐwéi shì Xiǎo Wáng ne. / Tā shuō zìjǐ hěn máng, shíjìshang zhǐshì zài wán yóuxì.', vi: 'Thì ra là bạn! Tôi cứ tưởng Tiểu Vương. / Anh ấy nói mình bận, thực tế chỉ đang chơi game.' },
+                    { zh: '你女儿真可爱，尤其是眼睛。 / 他三年没练钢琴，竟然弹得还这么好。', py: 'Nǐ nǚ\'ér zhēn kě\'ài, yóuqí shì yǎnjīng. / Tā sān nián méi liàn gāngqín, jìngrán tán de hái zhème hǎo.', vi: 'Con gái bạn thật đáng yêu, đặc biệt là đôi mắt. / Anh ấy 3 năm không tập đàn, không ngờ vẫn đánh hay thế.' },
+                    { zh: '难道你花了好几个小时才做完？ / 你到底想说什么？ / 这个电影可不是很好看吗？', py: 'Nándào nǐ huā le hǎo jǐ ge xiǎoshí cái zuò wán? / Nǐ dàodǐ xiǎng shuō shénme? / Zhège diànyǐng kě bú shì hěn hǎokàn ma?', vi: 'Chẳng lẽ bạn mất mấy tiếng mới làm xong? / Rốt cuộc bạn muốn nói gì? / Chẳng phải phim này rất hay sao?' }
+                ]
+            },
+            {
+                id: 'g4_08', level: 4, category: '8. Cấu trúc Nhấn mạnh cực đoan',
+                title: '甚至 (thậm chí) & Liên từ nhấn mạnh 连……也/都…… (ngay cả... cũng...)',
+                formula: 'Vế 1, 甚至 + Trường hợp cực đoan · 连 + Thành phần nhấn mạnh + 也/都 + V/Adj',
+                explanation: '甚至 nhấn mạnh ví dụ nổi bật hoặc mức độ tăng tiến tột cùng; 连……也/都…… đưa đối tượng cực đoan lên sau 连 để nhấn mạnh ("ngay cả... cũng/còn...").',
+                examples: [
+                    { zh: '这个房子离公司不远，你可以坐车甚至可以骑自行车上班。', py: 'Zhège fángzi lí gōngsī bù yuǎn, nǐ kěyǐ zuò chē shènzhì kěyǐ qí zìxíngchē shàngbān.', vi: 'Nhà này cách công ty không xa, bạn có thể đi xe buýt thậm chí có thể đạp xe đi làm.' },
+                    { zh: '如果你连自己都不喜欢，又怎么能让别人喜欢你呢？', py: 'Rúguǒ nǐ lián zìjǐ dōu bù xǐhuan, yòu zěnme néng ràng biérén xǐhuan nǐ ne?', vi: 'Nếu bạn ngay cả bản thân mình còn không thích, làm sao khiến người khác thích bạn được?' }
+                ]
+            },
+            {
+                id: 'g4_09', level: 4, category: '9. Hệ thống Giới từ & Khung giới từ HSK 4',
+                title: '(在)…上 / (在)…下 · 按照 · 对…来说 · 通过 · 在…看来 · 对于 · 由 · 随着 · 以',
+                formula: '在+Vấn đề+上 · 在+Điều kiện+下 · 按照+Quy định · 对+N+来说 · 通过+Cách thức · 在+Ai+看来 · 对于 · 由+Người phụ trách · 随着 · 以+N+为…',
+                explanation: '(在)…上 chỉ phương diện/phạm vi; (在)…下 chỉ điều kiện/bối cảnh; 对…来说 nêu góc độ đánh giá; 在…看来 nêu quan điểm cá nhân; 由 chỉ chủ thể đảm nhận; 随着 chỉ sự biến đổi song hành; 以…为… lấy gì làm căn cứ.',
+                examples: [
+                    { zh: '我们在这个问题上有不同意见。 / 在老师和同学们的帮助下，他进步很快。', py: 'Wǒmen zài zhège wèntí shàng yǒu bùtóng yìjiàn. / Zài lǎoshī hé tóngxuémen de bāngzhù xià, tā jìnbù hěn kuài.', vi: 'Chúng tôi có ý kiến khác nhau về vấn đề này. / Dưới sự giúp đỡ của thầy cô và bạn bè, anh ấy tiến bộ rất nhanh.' },
+                    { zh: '对一个女人来说，更重要的是快乐。 / 在很多人看来，听流行音乐是年轻人的爱好。', py: 'Duì yī gè nǚrén láishuō, gèng zhòngyào de shì kuàilè. / Zài hěn duō rén kànlái, tīng liúxíng yīnyuè shì niánqīng rén de àihào.', vi: 'Đối với phụ nữ mà nói, quan trọng hơn là niềm vui. / Theo cách nhìn của nhiều người, nghe nhạc pop là sở thích của người trẻ.' },
+                    { zh: '按照规定，这件事应该由王先生负责。 / 随着社会的发展，京剧也在改变。 / 以事实为根据。', py: 'Ànzhào guīdìng, zhè jiàn shì yīnggāi yóu Wáng xiānsheng fùzé. / Suízhe shèhuì de fāzhǎn, Jīngjù yě zài gǎibiàn. / Yǐ shìshí wéi gēnjù.', vi: 'Theo quy định, việc này nên do ông Vương phụ trách. / Cùng với sự phát triển của xã hội, Kinh kịch cũng đang thay đổi. / Lấy sự thật làm căn cứ.' }
+                ]
+            },
+            {
+                id: 'g4_10', level: 4, category: '10. Động từ đặc biệt & Bổ ngữ khả năng',
+                title: '以为 (tưởng là) · 值得 (đáng) · 估计 (ước tính) · 使 (khiến) · 敢 (dám) · 在于 (nằm ở) · 来不及 · 受不了',
+                formula: '以为 + Suy nghĩ sai · 值得 + V/N · 估计 · A 使 B + Adj/V · 敢 + V · 关键在于… · 来不及 (không kịp) · 受不了 (không chịu nổi)',
+                explanation: '以为 dùng khi suy nghĩ của người nói trái với thực tế; 值得 biểu thị xứng đáng; 在于 chỉ điểm mấu chốt (văn viết); 来不及 và 受不了 là hai bổ ngữ khả năng cố định cực kỳ hay thi trong HSK 4.',
+                examples: [
+                    { zh: '我以为会议室里一个人都没有。 / 这本书很值得一读。 / 选择职业的关键在于兴趣。', py: 'Wǒ yǐwéi huìyìshì lǐ yī gè rén dōu méiyǒu. / Zhè běn shū hěn zhídé yì dú. / Xuǎnzé zhíyè de guānjiàn zàiyú xìngqù.', vi: 'Tôi tưởng trong phòng họp không có ai. / Cuốn sách này rất đáng đọc. / Mấu chốt của việc chọn nghề nằm ở sở thích.' },
+                    { zh: '事情发生得太突然，我来不及通知你。 / 天天对着电脑，眼睛实在受不了。', py: 'Shìqing fāshēng de tài túrán, wǒ láibují tōngzhī nǐ. / Tiāntiān duì zhe diànnǎo, yǎnjīng shízài shòubuliǎo.', vi: 'Chuyện xảy ra quá đột ngột, tôi không kịp báo cho bạn. / Ngày nào cũng nhìn máy tính, mắt thực sự không chịu nổi.' }
+                ]
+            },
+            {
+                id: 'g4_11', level: 4, category: '11. Trùng điệp, Liên tiếp & Liệt kê trình tự',
+                title: 'Động từ ly hợp AAB · Danh lượng từ AA · V着V着就… · 一…就… · V+起 · 既…又… · 首先…其次… · 为了…而…',
+                formula: 'AAB (散散步) · AA (人人) · V1着V1着，就V2 · 一V1就V2 · V + 起 + O · 既…又/也/还… · 首先…其次… · 为了+Mục đích+而+Hành động',
+                explanation: 'Động từ ly hợp chỉ lặp lại âm tiết đầu (AAB); danh từ/lượng từ lặp lại AA mang nghĩa "mỗi/mọi"; V着V着就… chỉ hành động đang kéo dài thì nảy sinh trạng thái mới; V+起 chỉ sự khởi đầu hành động hướng tới đối tượng.',
+                examples: [
+                    { zh: '我们出去散散步吧。 / 人人都会使用语言。 / 她看着看着书，就睡着了。', py: 'Wǒmen chūqù sànsanbù ba. / Rénrén dōu huì shǐyòng yǔyán. / Tā kànzhe kànzhe shū, jiù shuìzháo le.', vi: 'Chúng ta ra ngoài đi dạo chút đi. / Mỗi người đều biết dùng ngôn ngữ. / Cô ấy đang đọc sách thì ngủ gật mất.' },
+                    { zh: '女儿一回来就告诉她这个好消息。 / 他偶然说起了学生时代的往事。', py: 'Nǚ\'ér yī huílái jiù gàosu tā zhège hǎo xiāoxi. / Tā ǒurán shuō qǐ le xuéshēng shídài de wǎngshì.', vi: 'Con gái vừa về là báo ngay cho cô ấy tin vui này. / Anh ấy tình cờ nhắc đến chuyện cũ thời học sinh.' },
+                    { zh: '她既聪明又漂亮。 / 首先应该有一个好身体，其次要不断提升能力。 / 不应该为了钱而工作。', py: 'Tā jì cōngmíng yòu piàoliang. / Shǒuxiān yīnggāi yǒu yī gè hǎo shēntǐ, qícì yào búduàn tíshēng nénglì. / Bù yīnggāi wèile qián ér gōngzuò.', vi: 'Cô ấy vừa thông minh vừa xinh đẹp. / Trước hết cần có sức khỏe tốt, tiếp theo phải không ngừng nâng cao năng lực. / Không nên vì tiền mà làm việc.' }
+                ]
+            },
+            {
+                id: 'g4_12', level: 4, category: '12. Cụm từ cố định & Lượng từ 趟, 倍',
+                title: '其中 · 起来 (đánh giá) · 除此以外 · 拿…来说 · 把…叫做… · 总的来说 · Lượng từ 趟 & 倍',
+                formula: '其中 (trong số đó) · V + 起来 + Adj · 除此以外 · 拿 + Ví dụ + 来说 · 把 A 叫做 B · 总的来说 · Số + 趟 / 倍',
+                explanation: 'V+起来+Adj đánh giá sự việc khi thực hiện ("nói thì dễ, làm thì khó"); 拿…来说 đưa ra ví dụ tiêu biểu; 总的来说 dùng tóm tắt ý kiến; 趟 đếm số chuyến đi-về; 倍 biểu thị số lần gấp bội.',
+                examples: [
+                    { zh: '我们班有二十名学生，其中十名是女生。 / 这件事说起来容易，做起来难。', py: 'Wǒmen bān yǒu èrshí míng xuéshēng, qízhōng shí míng shì nǚshēng. / Zhè jiàn shì shuō qǐlái róngyì, zuò qǐlái nán.', vi: 'Lớp chúng tôi có 20 học sinh, trong đó 10 bạn là nữ. / Việc này nói ra thì dễ, làm thì mới khó.' },
+                    { zh: '拿学汉语来说，每天坚持练习才能进步。 / 我们把父亲的爸爸叫做“爷爷”。', py: 'Ná xué Hànyǔ láishuō, měitiān jiānchí liànxí cáinéng jìnbù. / Wǒmen bǎ fùqīn de bàba jiàozuò "yéye".', vi: 'Lấy việc học tiếng Hán mà nói, kiên trì luyện tập mỗi ngày mới tiến bộ được. / Chúng tôi gọi bố của bố là "ông nội".' },
+                    { zh: '总的来说，我是支持的。 / 上个月我去了趟北京。 / 我的工资比五年前高了五倍。', py: 'Zǒngde láishuō, wǒ shì zhīchí de. / Shàng gè yuè wǒ qù le yī tàng Běijīng. / Wǒ de gōngzī bǐ wǔ nián qián gāo le wǔ bèi.', vi: 'Nói chung là tôi ủng hộ. / Tháng trước tôi đi một chuyến Bắc Kinh. / Lương của tôi cao gấp 5 lần so với 5 năm trước.' }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. NGÂN HÀNG CÂU HỎI THI THỬ CHUẨN HSK 1 - HSK 4 (3 DẠNG BÀI THẬT)
+        // =========================================================================
+        const QUESTION_BANK = [
+            // ---------------- HSK 1 ----------------
+            {
+                id: 'q1_01', level: 1, type: 'choice',
+                prompt: '你的中国朋友在 ______ ？',
+                pinyin: 'Nǐ de Zhōngguó péngyou zài ______ ?',
+                options: ['什么', '哪儿', '几', '怎么样'],
+                answer: '哪儿',
+                explanation: 'Hỏi vị trí của người hoặc vật ("ở đâu") dùng đại từ nghi vấn 哪儿 (nǎr) sau động từ 在.'
+            },
+            {
+                id: 'q1_02', level: 1, type: 'choice',
+                prompt: '这个杯子 ______ 钱？',
+                pinyin: 'Zhège bēizi ______ qián?',
+                options: ['几', '什么', '多少', '哪'],
+                answer: '多少',
+                explanation: 'Hỏi giá tiền luôn dùng cụm cố định 多少钱 (duōshao qián).'
+            },
+            {
+                id: 'q1_03', level: 1, type: 'choice',
+                prompt: '房间里 ______ 人，大家都在外面。',
+                pinyin: 'Fángjiān lǐ ______ rén, dàjiā dōu zài wàimiàn.',
+                options: ['不有', '没有', '不是', '不在'],
+                answer: '没有',
+                explanation: 'Phủ định của động từ 有 (sở hữu hoặc tồn tại) bắt buộc dùng 没有, tuyệt đối không dùng 不有.'
+            },
+            {
+                id: 'q1_04', level: 1, type: 'choice',
+                prompt: '我家有四 ______ 人，爸爸、妈妈、哥哥和我。',
+                pinyin: 'Wǒ jiā yǒu sì ______ rén, bàba, māma, gēge hé wǒ.',
+                options: ['本', '杯', '口', '岁'],
+                answer: '口',
+                explanation: 'Lượng từ chuyên dùng để đếm số thành viên trong gia đình ở HSK 1 là 口 (kǒu).'
+            },
+            {
+                id: 'q1_05', level: 1, type: 'choice',
+                prompt: '你 ______ 做什么呢？— 我在看书呢。',
+                pinyin: 'Nǐ ______ zuò shénme ne? — Wǒ zài kàn shū ne.',
+                options: ['会', '在', '是', '了'],
+                answer: '在',
+                explanation: 'Cấu trúc “在 + Động từ + 呢” diễn tả hành động đang diễn ra tại thời điểm nói.'
+            },
+            {
+                id: 'q1_06', level: 1, type: 'choice',
+                prompt: '我们是坐出租车来 ______ 。',
+                pinyin: 'Wǒmen shì zuò chūzūchē lái ______ .',
+                options: ['吗', '呢', '吧', '的'],
+                answer: '的',
+                explanation: 'Cấu trúc nhấn mạnh “是……的” dùng để nhấn mạnh phương thức (坐出租车) của sự việc đã xảy ra.'
+            },
+            {
+                id: 'q1_07', level: 1, type: 'reorder',
+                words: ['去图书馆', '我', '看书', '明天'],
+                pinyin: 'Wǒ / míngtiān / qù túshūguǎn / kàn shū',
+                answer: '我明天去图书馆看书',
+                explanation: 'Trật tự chuẩn: Chủ ngữ (我) + Thời gian (明天) + Câu liên động (去图书馆 + 看书).'
+            },
+            {
+                id: 'q1_08', level: 1, type: 'reorder',
+                words: ['很好', '的', '汉语', '李老师'],
+                pinyin: 'Lǐ lǎoshī / de / Hànyǔ / hěn hǎo',
+                answer: '李老师的汉语很好',
+                explanation: 'Cụm danh từ sở hữu (李老师的汉语) làm chủ ngữ + phó từ 很 + tính từ vị ngữ (很好).'
+            },
+            {
+                id: 'q1_09', level: 1, type: 'position',
+                targetWord: '都',
+                pinyin: 'Gēge [A] hé jiějie [B] zài [C] jiā [D] kàn diànshì.',
+                parts: ['哥哥', '和姐姐', '在', '家', '看电视。'],
+                answer: 'B',
+                explanation: 'Phó từ 都 (đều) đặt ngay sau toàn bộ chủ ngữ số nhiều (哥哥和姐姐) và trước cụm giới từ/động từ (在家看电视).'
+            },
+            {
+                id: 'q1_10', level: 1, type: 'position',
+                targetWord: '会',
+                pinyin: 'Wǒ māma [A] zuò [B] Zhōngguócài [C] ma [D] ?',
+                parts: ['我妈妈', '做', '中国菜', '吗', '？'],
+                answer: 'A',
+                explanation: 'Động từ năng nguyện 会 (biết làm qua học tập) đặt trước động từ chính 做.'
+            },
+
+            // ---------------- HSK 2 ----------------
+            {
+                id: 'q2_01', level: 2, type: 'choice',
+                prompt: '火车 ______ 来了，我们快点儿上车吧。',
+                pinyin: 'Huǒchē ______ lái le, wǒmen kuài diǎnr shàng chē ba.',
+                options: ['已经', '要', '刚', '正在'],
+                answer: '要',
+                explanation: 'Cấu trúc “要 + Động từ + 了” diễn tả hành động sắp xảy ra ngay lập tức ("tàu hỏa sắp đến rồi").'
+            },
+            {
+                id: 'q2_02', level: 2, type: 'choice',
+                prompt: '我家 ______ 学校很远，每天坐公共汽车要一个小时。',
+                pinyin: 'Wǒ jiā ______ xuéxiào hěn yuǎn, měitiān zuò gōnggòng qìchē yào yī gè xiǎoshí.',
+                options: ['从', '往', '离', '对'],
+                answer: '离',
+                explanation: 'Giới từ 离 biểu thị khoảng cách không gian hoặc thời gian giữa hai điểm (A 离 B + 很远/很近).'
+            },
+            {
+                id: 'q2_03', level: 2, type: 'choice',
+                prompt: '跑步 ______ 身体很好，你应该每天坚持运动。',
+                pinyin: 'Pǎobù ______ shēntǐ hěn hǎo, nǐ yīnggāi měitiān jiānchí yùndòng.',
+                options: ['对', '离', '往', '比'],
+                answer: '对',
+                explanation: 'Cấu trúc “A 对 B 很好 / 有帮助” chỉ tác động tốt của A đối với B.'
+            },
+            {
+                id: 'q2_04', level: 2, type: 'choice',
+                prompt: '电影七点开始，他六点 ______ 来了，真早啊！',
+                pinyin: 'Diànyǐng qī diǎn kāishǐ, tā liù diǎn ______ lái le, zhēn zǎo a!',
+                options: ['才', '就', '再', '还'],
+                answer: '就',
+                explanation: 'Phó từ 就 nhấn mạnh hành động xảy ra sớm hơn dự kiến hoặc thuận lợi.'
+            },
+            {
+                id: 'q2_05', level: 2, type: 'choice',
+                prompt: '这个西瓜 ______ 苹果贵两块钱。',
+                pinyin: 'Zhège xīguā ______ píngguǒ guì liǎng kuài qián.',
+                options: ['跟', '有', '比', '像'],
+                answer: '比',
+                explanation: 'Câu so sánh hơn kém có chênh lệch cụ thể: A 比 B + Tính từ + Số lượng (两块钱).'
+            },
+            {
+                id: 'q2_06', level: 2, type: 'choice',
+                prompt: '房间打扫 ______ 特别干净，辛苦你了！',
+                pinyin: 'Fángjiān dǎsǎo ______ tèbié gānjìng, xīnkǔ nǐ le!',
+                options: ['的', '地', '得', '着'],
+                answer: '得',
+                explanation: 'Bổ ngữ chỉ trạng thái dùng trợ từ 得 đặt sau động từ (打扫) để miêu tả mức độ/trạng thái (特别干净).'
+            },
+            {
+                id: 'q2_07', level: 2, type: 'reorder',
+                words: ['看过', '那个电影', '三次', '我们'],
+                pinyin: 'Wǒmen / kàn guo / sān cì / nàge diànyǐng',
+                answer: '我们看过三次那个电影',
+                explanation: 'Trật tự chuẩn với bổ ngữ tần suất 次: Chủ ngữ + Động từ + 过 + Số lần 次 + Tân ngữ.'
+            },
+            {
+                id: 'q2_08', level: 2, type: 'reorder',
+                words: ['往前走', '就是', '从这儿', '我们学校'],
+                pinyin: 'Cóng zhèr / wǎng qián zǒu / jiù shì / wǒmen xuéxiào',
+                answer: '从这儿往前走就是我们学校',
+                explanation: 'Giới từ chỉ điểm xuất phát (从这儿) + phương hướng (往前走) + 就是 + địa điểm.'
+            },
+            {
+                id: 'q2_09', level: 2, type: 'position',
+                targetWord: '有点儿',
+                pinyin: 'Wǒ [A] zuówǎn [B] shuì de [C] wǎn [D] .',
+                parts: ['我', '昨晚', '睡得', '晚', '。'],
+                answer: 'C',
+                explanation: 'Phó từ chỉ mức độ 有点儿 (hơi - mang sắc thái không hài lòng) đặt ngay trước tính từ 晚.'
+            },
+            {
+                id: 'q2_10', level: 2, type: 'position',
+                targetWord: '过',
+                pinyin: 'Tāmen [A] lái [B] wǒ jiā [C] liǎng cì [D] .',
+                parts: ['他们', '来', '我家', '两次', '。'],
+                answer: 'B',
+                explanation: 'Trợ từ động thái 过 đặt ngay sau động từ 来 để biểu thị kinh nghiệm đã từng xảy ra.'
+            },
+
+            // ---------------- HSK 3 ----------------
+            {
+                id: 'q3_01', level: 3, type: 'choice',
+                prompt: '你说慢一点儿，我听 ______ 懂。',
+                pinyin: 'Nǐ shuō màn yīdiǎnr, wǒ tīng ______ dǒng.',
+                options: ['的', '得', '了', '着'],
+                answer: '得',
+                explanation: 'Bổ ngữ khả năng dạng khẳng định: Động từ + 得 + Bổ ngữ kết quả (听得懂 = có thể nghe hiểu).'
+            },
+            {
+                id: 'q3_02', level: 3, type: 'choice',
+                prompt: '请同学们 ______ 书拿出来，我们开始上课。',
+                pinyin: 'Qǐng tóngxuémen ______ shū ná chūlái, wǒmen kāishǐ shàngkè.',
+                options: ['被', '让', '把', '给'],
+                answer: '把',
+                explanation: 'Câu chữ 把: Chủ ngữ tác động làm thay đổi vị trí của tân ngữ (把书拿出来).'
+            },
+            {
+                id: 'q3_03', level: 3, type: 'choice',
+                prompt: '______ 写完作业，才能看电视。',
+                pinyin: '______ xiě wán zuòyè, cái néng kàn diànshì.',
+                options: ['只要', '只有', '如果', '虽然'],
+                answer: '只有',
+                explanation: 'Cặp liên từ điều kiện cần duy nhất: “只有……，才……” (Chỉ có... mới...). Nếu là 只要 thì vế sau dùng 就.'
+            },
+            {
+                id: 'q3_04', level: 3, type: 'choice',
+                prompt: '他的汉语说得跟中国人 ______ 好。',
+                pinyin: 'Tā de Hànyǔ shuō de gēn Zhōngguó rén ______ hǎo.',
+                options: ['比', '一样', '越来越', '极了'],
+                answer: '一样',
+                explanation: 'Cấu trúc so sánh bằng: “A 跟 B 一样 + Tính từ” (giống như / hay như).'
+            },
+            {
+                id: 'q3_05', level: 3, type: 'choice',
+                prompt: '我学习了两年汉语 ______ ，现在能用汉语聊天儿了。',
+                pinyin: 'Wǒ xuéxí le liǎng nián Hànyǔ ______ , xiànzài néng yòng Hànyǔ liáotiānr le.',
+                options: ['过', '着', '了', '呢'],
+                answer: '了',
+                explanation: 'Bổ ngữ thời lượng cho hành động vẫn đang tiếp tục: “S + V + 了 + Khoảng thời gian + Tân ngữ + 了”.'
+            },
+            {
+                id: 'q3_06', level: 3, type: 'choice',
+                prompt: '你上午已经喝了一杯咖啡，下午怎么 ______ 喝了一杯？',
+                pinyin: 'Nǐ shàngwǔ yǐjīng hē le yī bēi kāfēi, xiàwǔ zěnme ______ hē le yī bēi?',
+                options: ['再', '又', '还', '刚'],
+                answer: '又',
+                explanation: '又 biểu thị hành động lặp lại đã xảy ra rồi (buổi chiều đã uống thêm một ly nữa), còn 再 dùng cho hành động chưa xảy ra.'
+            },
+            {
+                id: 'q3_07', level: 3, type: 'reorder',
+                words: ['放着', '桌子上', '一杯咖啡', '热腾腾的'],
+                pinyin: 'Zhuōzi shàng / fàng zhe / yī bēi / rèténgténg de kāfēi',
+                answer: '桌子上放着一杯热腾腾的咖啡',
+                explanation: 'Câu tồn hiện: Từ chỉ vị trí (桌子上) + Động từ (放) + 着 + Cụm danh từ (一杯热腾腾的咖啡).'
+            },
+            {
+                id: 'q3_08', level: 3, type: 'reorder',
+                words: ['谁都', '热情', '喜欢她', '她工作很'],
+                pinyin: 'Tā gōngzuò hěn rènzhēn / shéi dōu xǐhuan tā',
+                answer: '她工作很热情谁都喜欢她',
+                explanation: 'Vế 1 nêu đặc điểm (她工作很热情), vế 2 dùng đại từ nghi vấn phiếm chỉ 谁都 (ai cũng thích cô ấy).'
+            },
+            {
+                id: 'q3_09', level: 3, type: 'position',
+                targetWord: '一边',
+                pinyin: 'Māma [A] chànggē [B] yībiān [C] zuòfàn [D] .',
+                parts: ['妈妈', '唱歌', '一边', '做饭', '。'],
+                answer: 'A',
+                explanation: 'Cấu trúc “一边 + V1 + 一边 + V2” diễn tả hai hành động diễn ra đồng thời, đặt sau chủ ngữ 妈妈.'
+            },
+            {
+                id: 'q3_10', level: 3, type: 'position',
+                targetWord: '被',
+                pinyin: 'Wǒ de [A] zìxíngchē [B] xiǎotōu [C] tōu zǒu le [D] .',
+                parts: ['我的', '自行车', '小偷', '偷走了', '。'],
+                answer: 'B',
+                explanation: 'Câu bị động với 被: Chủ ngữ chịu tác động (我的自行车) + 被 + Tác nhân (小偷) + Động từ + Bổ ngữ.'
+            },
+
+            // ---------------- HSK 4 ----------------
+            {
+                id: 'q4_01', level: 4, type: 'choice',
+                prompt: '______ 明天下雨，我们也要按原计划去爬山。',
+                pinyin: '______ míngtiān xià yǔ, wǒmen yě yào àn yuán jìhuà qù páshān.',
+                options: ['既然', '即使', '由于', '否则'],
+                answer: '即使',
+                explanation: 'Cấu trúc nhượng bộ giả định “即使……，也……” (Cho dù... vẫn...).'
+            },
+            {
+                id: 'q4_02', level: 4, type: 'choice',
+                prompt: '既然大家都同意这个方案，我们 ______ 马上开始吧。',
+                pinyin: 'Jìrán dàjiā dōu tóngyì zhège fāng\'àn, wǒmen ______ mǎshàng kāishǐ ba.',
+                options: ['却', '才', '就', '并'],
+                answer: '就',
+                explanation: 'Liên từ 既然 (vì sự thật đã như vậy) thường phối hợp với 就 ở vế sau để đưa ra kết luận/đề nghị.'
+            },
+            {
+                id: 'q4_03', level: 4, type: 'choice',
+                prompt: '我以为做生意很简单，后来才发现其实 ______ 不容易。',
+                pinyin: 'Wǒ yǐwéi zuò shēngyì hěn jiǎndān, hòulái cái fāxiàn qíshí ______ bù róngyì.',
+                options: ['并', '倒', '却', '难道'],
+                answer: '并',
+                explanation: 'Phó từ 并 đặt trước từ phủ định (不/没) để nhấn mạnh sự thật trái ngược với suy nghĩ ban đầu.'
+            },
+            {
+                id: 'q4_04', level: 4, type: 'choice',
+                prompt: '事情发生得太突然，我 ______ 通知你。',
+                pinyin: 'Shìqing fāshēng de tài túrán, wǒ ______ tōngzhī nǐ.',
+                options: ['受不了', '来不及', '对不起', '说不定'],
+                answer: '来不及',
+                explanation: 'Bổ ngữ khả năng 来不及 có nghĩa là "không kịp" (không còn đủ thời gian để làm việc gì đó).'
+            },
+            {
+                id: 'q4_05', level: 4, type: 'choice',
+                prompt: '在老师和同学们的帮助 ______ ，他的汉语提高得非常快。',
+                pinyin: 'Zài lǎoshī hé tóngxuémen de bāngzhù ______ , tā de Hànyǔ tígāo de fēicháng kuài.',
+                options: ['上', '下', '中', '里'],
+                answer: '下',
+                explanation: 'Khung giới từ “在……的帮助/支持/鼓励 + 下” biểu thị điều kiện, bối cảnh thúc đẩy sự việc.'
+            },
+            {
+                id: 'q4_06', level: 4, type: 'choice',
+                prompt: '这件事说 ______ 容易，做起来难。',
+                pinyin: 'Zhè jiàn shì shuō ______ róngyì, zuò qǐlái nán.',
+                options: ['出来', '下去', '起来', '过来'],
+                answer: '起来',
+                explanation: 'Cấu trúc “Động từ + 起来 + Tính từ” dùng để đánh giá tính chất khi bắt tay vào thực hiện hành động.'
+            },
+            {
+                id: 'q4_07', level: 4, type: 'reorder',
+                words: ['都不喜欢', '如果你', '连自己', '怎么能让别人喜欢你'],
+                pinyin: 'Rúguǒ nǐ / lián zìjǐ / dōu bù xǐhuan / zěnme néng ràng biérén xǐhuan nǐ',
+                answer: '如果你连自己都不喜欢怎么能让别人喜欢你',
+                explanation: 'Cấu trúc nhấn mạnh “连 + Đối tượng + 都/也 + Phủ định” (ngay cả bản thân mình còn không thích).'
+            },
+            {
+                id: 'q4_08', level: 4, type: 'reorder',
+                words: ['关键', '选择职业的', '兴趣', '在于'],
+                pinyin: 'Xuǎnzé zhíyè de / guānjiàn / zàiyú / xìngqù',
+                answer: '选择职业的关键在于兴趣',
+                explanation: 'Động từ văn viết 在于 (nằm ở, cốt lõi ở): Chủ ngữ (选择职业的关键) + 在于 + Tân ngữ (兴趣).'
+            },
+            {
+                id: 'q4_09', level: 4, type: 'position',
+                targetWord: '竟然',
+                pinyin: 'Tā sān nián [A] méi liàn gāngqín, [B] tán de [C] hái zhème hǎo [D] .',
+                parts: ['他三年', '没练钢琴，', '弹得', '还这么好', '。'],
+                answer: 'B',
+                explanation: 'Phó từ cảm thán 竟然 (không ngờ lại) đặt trước vị ngữ của vế sau để biểu thị sự ngạc nhiên.'
+            },
+            {
+                id: 'q4_10', level: 4, type: 'position',
+                targetWord: '由',
+                pinyin: 'Ànzhào guīdìng, [A] zhè jiàn shì [B] yīnggāi [C] Wáng xiānsheng [D] fùzé.',
+                parts: ['按照规定，', '这件事', '应该', '王先生', '负责。'],
+                answer: 'C',
+                explanation: 'Giới từ 由 đứng trước người chịu trách nhiệm (由王先生负责 = do ông Vương phụ trách).'
+            }
+        ];
+
+        // =========================================================================
+        // 3. BỘ ĐIỀU KHIỂN ỨNG DỤNG (STATE & RENDERING ENGINE)
+        // =========================================================================
+        const app = {
+            state: {
+                view: 'home', // 'home' | 'study' | 'exam' | 'result' | 'analytics'
+                selectedLevel: 1, // 0 = Tổng hợp 1-4, 1..4 = Cấp độ cụ thể
+                showPinyin: true,
+                searchQuery: '',
+                studiedTopics: {},
+                bestScores: {},
+                examHistory: [], // Lưu lịch sử từng bài thi để phân tích dài hạn
+                questionStats: {}, // Thống kê số lần đúng/sai theo từng câu hỏi
+
+                // Trạng thái phòng thi
+                examQuestions: [],
+                currentIdx: 0,
+                userAnswers: {},
+                flaggedQuestions: {},
+                timeLeft: 0,
+                examDurationUsed: 0,
+                timerInterval: null
+            },
+
+            init() {
+                try {
+                    const savedStudied = localStorage.getItem('hsk3_studied_topics');
+                    if (savedStudied) this.state.studiedTopics = JSON.parse(savedStudied);
+
+                    const savedScores = localStorage.getItem('hsk3_best_scores');
+                    if (savedScores) this.state.bestScores = JSON.parse(savedScores);
+
+                    const savedHistory = localStorage.getItem('hsk3_exam_history');
+                    if (savedHistory) this.state.examHistory = JSON.parse(savedHistory);
+
+                    const savedQStats = localStorage.getItem('hsk3_question_stats');
+                    if (savedQStats) this.state.questionStats = JSON.parse(savedQStats);
+                } catch (e) {
+                    console.warn('Không thể đọc localStorage:', e);
+                }
+                this.render();
+            },
+
+            togglePinyin() {
+                this.state.showPinyin = !this.state.showPinyin;
+                document.body.classList.toggle('hide-pinyin', !this.state.showPinyin);
+                const dot = document.getElementById('pinyinStatusDot');
+                const txt = document.getElementById('pinyinStatusText');
+                if (this.state.showPinyin) {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                    txt.textContent = 'BẬT';
+                } else {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+                    txt.textContent = 'TẮT';
+                }
+            },
+
+            goHome() {
+                if (this.state.view === 'exam') {
+                    this.showModal(
+                        'Thoát phòng thi?',
+                        'Bạn đang trong thời gian làm bài thi mô phỏng HSK. Nếu thoát bây giờ, kết quả bài làm hiện tại sẽ không được lưu.',
+                        [
+                            { text: 'Tiếp tục làm bài', primary: false, onClick: () => this.closeModal() },
+                            {
+                                text: 'Thoát về Trang chủ', primary: true, danger: true,
+                                onClick: () => {
+                                    this.stopTimer();
+                                    this.closeModal();
+                                    this.state.view = 'home';
+                                    this.render();
+                                }
+                            }
+                        ]
+                    );
+                    return;
+                }
+                this.stopTimer();
+                this.state.view = 'home';
+                this.render();
+            },
+
+            openStudy(level = 1) {
+                this.stopTimer();
+                this.state.selectedLevel = level;
+                this.state.searchQuery = '';
+                this.state.view = 'study';
+                this.render();
+            },
+
+            openAnalytics() {
+                if (this.state.view === 'exam') {
+                    this.goHome();
+                    return;
+                }
+                this.stopTimer();
+                this.state.view = 'analytics';
+                this.render();
+            },
+
+            resetAllProgress() {
+                this.showModal(
+                    'Xóa toàn bộ dữ liệu học tập?',
+                    'Hành động này sẽ xóa lịch sử thi, thống kê điểm và trạng thái đã học trên trình duyệt hiện tại. Bạn có chắc chắn không?',
+                    [
+                        { text: 'Hủy bỏ', primary: false, onClick: () => this.closeModal() },
+                        {
+                            text: 'Xóa dữ liệu', primary: true, danger: true,
+                            onClick: () => {
+                                this.state.studiedTopics = {};
+                                this.state.bestScores = {};
+                                this.state.examHistory = [];
+                                this.state.questionStats = {};
+                                try {
+                                    localStorage.removeItem('hsk3_studied_topics');
+                                    localStorage.removeItem('hsk3_best_scores');
+                                    localStorage.removeItem('hsk3_exam_history');
+                                    localStorage.removeItem('hsk3_question_stats');
+                                } catch (e) {}
+                                this.closeModal();
+                                this.render();
+                            }
+                        }
+                    ]
+                );
+            },
+
+            setStudyLevel(level) {
+                this.state.selectedLevel = level;
+                this.render();
+            },
+
+            setSearchQuery(val) {
+                this.state.searchQuery = val;
+                this.render();
+                const input = document.getElementById('grammarSearchInput');
+                if (input) {
+                    input.focus();
+                    input.setSelectionRange(val.length, val.length);
+                }
+            },
+
+            toggleStudied(topicId) {
+                if (this.state.studiedTopics[topicId]) {
+                    delete this.state.studiedTopics[topicId];
+                } else {
+                    this.state.studiedTopics[topicId] = true;
+                }
+                try {
+                    localStorage.setItem('hsk3_studied_topics', JSON.stringify(this.state.studiedTopics));
+                } catch (e) {}
+                this.render();
+            },
+
+            // Bắt đầu bài thi thử chuẩn IBT
+            startExam(level = 0) {
+                this.stopTimer();
+                let pool = level === 0
+                    ? [...QUESTION_BANK]
+                    : QUESTION_BANK.filter(q => q.level === level);
+
+                // Trộn ngẫu nhiên đề thi
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                }
+
+                // Lấy tối đa 20 câu cho đề tổng hợp, hoặc toàn bộ 10 câu của cấp độ
+                const selected = level === 0 ? pool.slice(0, 20) : pool;
+
+                // Chuẩn bị từ xáo trộn cho câu sắp xếp
+                const prepared = selected.map(q => {
+                    if (q.type === 'reorder') {
+                        const tokens = q.words.map((w, idx) => ({ id: idx, w }));
+                        for (let i = tokens.length - 1; i > 0; i--) {
+                            const j = Math.floor(Math.random() * (i + 1));
+                            [tokens[i], tokens[j]] = [tokens[j], tokens[i]];
+                        }
+                        return { ...q, shuffledTokens: tokens };
+                    }
+                    return { ...q };
+                });
+
+                this.state.selectedLevel = level;
+                this.state.examQuestions = prepared;
+                this.state.currentIdx = 0;
+                this.state.userAnswers = {};
+                this.state.flaggedQuestions = {};
+                this.state.timeLeft = prepared.length * 60; // 1 phút / câu chuẩn thi máy
+                this.state.examDurationUsed = 0;
+                this.state.view = 'exam';
+
+                this.render();
+                this.startTimer();
+            },
+
+            startTimer() {
+                this.stopTimer();
+                this.state.timerInterval = setInterval(() => {
+                    this.state.timeLeft--;
+                    this.state.examDurationUsed++;
+                    const timerEl = document.getElementById('examTimerDisplay');
+                    if (timerEl) {
+                        timerEl.textContent = this.formatTime(Math.max(0, this.state.timeLeft));
+                        if (this.state.timeLeft <= 60) {
+                            timerEl.classList.add('text-rose-600', 'animate-pulse');
+                        }
+                    }
+                    if (this.state.timeLeft <= 0) {
+                        this.submitExam(true);
+                    }
+                }, 1000);
+            },
+
+            stopTimer() {
+                if (this.state.timerInterval) {
+                    clearInterval(this.state.timerInterval);
+                    this.state.timerInterval = null;
+                }
+            },
+
+            formatTime(sec) {
+                const m = String(Math.floor(sec / 60)).padStart(2, '0');
+                const s = String(sec % 60).padStart(2, '0');
+                return `${m}:${s}`;
+            },
+
+            selectOption(val) {
+                this.state.userAnswers[this.state.currentIdx] = val;
+                this.render();
+            },
+
+            toggleReorderToken(tokenId) {
+                const idx = this.state.currentIdx;
+                const q = this.state.examQuestions[idx];
+                if (!q || q.type !== 'reorder') return;
+
+                let currentList = Array.isArray(this.state.userAnswers[idx]) ? [...this.state.userAnswers[idx]] : [];
+                const existingPos = currentList.findIndex(t => t.id === tokenId);
+                if (existingPos >= 0) {
+                    currentList.splice(existingPos, 1);
+                } else {
+                    const token = q.shuffledTokens.find(t => t.id === tokenId);
+                    if (token) currentList.push(token);
+                }
+                this.state.userAnswers[idx] = currentList;
+                this.render();
+            },
+
+            clearReorder() {
+                this.state.userAnswers[this.state.currentIdx] = [];
+                this.render();
+            },
+
+            toggleFlag(idx) {
+                if (this.state.flaggedQuestions[idx]) {
+                    delete this.state.flaggedQuestions[idx];
+                } else {
+                    this.state.flaggedQuestions[idx] = true;
+                }
+                this.render();
+            },
+
+            goToQuestion(idx) {
+                if (idx >= 0 && idx < this.state.examQuestions.length) {
+                    this.state.currentIdx = idx;
+                    this.render();
+                }
+            },
+
+            confirmSubmitExam() {
+                const total = this.state.examQuestions.length;
+                let answeredCount = 0;
+                this.state.examQuestions.forEach((q, idx) => {
+                    const ans = this.state.userAnswers[idx];
+                    if (q.type === 'reorder') {
+                        if (Array.isArray(ans) && ans.length > 0) answeredCount++;
+                    } else if (ans !== undefined && ans !== '') {
+                        answeredCount++;
+                    }
+                });
+
+                const unanswered = total - answeredCount;
+                const msg = unanswered > 0
+                    ? `Bạn đã làm <strong>${answeredCount}/${total}</strong> câu (còn <strong>${unanswered}</strong> câu chưa chọn đáp án). Bạn có chắc chắn muốn nộp bài không?`
+                    : `Bạn đã hoàn thành tất cả <strong>${total}/${total}</strong> câu hỏi. Nộp bài để xem điểm và lời giải chi tiết?`;
+
+                this.showModal('Xác nhận nộp bài (交卷)', msg, [
+                    { text: 'Quay lại kiểm tra', primary: false, onClick: () => this.closeModal() },
+                    {
+                        text: 'Nộp bài ngay', primary: true,
+                        onClick: () => {
+                            this.closeModal();
+                            this.submitExam(false);
+                        }
+                    }
+                ]);
+            },
+
+            submitExam(isTimeout = false) {
+                this.stopTimer();
+                let correct = 0;
+                const levelBreakdown = {
+                    1: { correct: 0, total: 0 },
+                    2: { correct: 0, total: 0 },
+                    3: { correct: 0, total: 0 },
+                    4: { correct: 0, total: 0 }
+                };
+                const typeBreakdown = {
+                    choice: { correct: 0, total: 0 },
+                    reorder: { correct: 0, total: 0 },
+                    position: { correct: 0, total: 0 }
+                };
+
+                this.state.examQuestions.forEach((q, idx) => {
+                    const ans = this.state.userAnswers[idx];
+                    let isCorrect = false;
+                    if (q.type === 'reorder') {
+                        const str = Array.isArray(ans) ? ans.map(t => t.w).join('') : '';
+                        isCorrect = str === q.answer;
+                    } else {
+                        isCorrect = ans === q.answer;
+                    }
+
+                    if (isCorrect) correct++;
+
+                    if (levelBreakdown[q.level]) {
+                        levelBreakdown[q.level].total++;
+                        if (isCorrect) levelBreakdown[q.level].correct++;
+                    }
+                    if (typeBreakdown[q.type]) {
+                        typeBreakdown[q.type].total++;
+                        if (isCorrect) typeBreakdown[q.type].correct++;
+                    }
+
+                    if (!this.state.questionStats[q.id]) {
+                        this.state.questionStats[q.id] = { attempts: 0, correct: 0, wrong: 0 };
+                    }
+                    this.state.questionStats[q.id].attempts++;
+                    if (isCorrect) {
+                        this.state.questionStats[q.id].correct++;
+                    } else {
+                        this.state.questionStats[q.id].wrong++;
+                    }
+                });
+
+                const totalQ = this.state.examQuestions.length;
+                const pct = totalQ > 0 ? Math.round((correct / totalQ) * 100) : 0;
+                const key = `lvl_${this.state.selectedLevel}`;
+                if (this.state.bestScores[key] === undefined || pct > this.state.bestScores[key]) {
+                    this.state.bestScores[key] = pct;
+                }
+
+                const record = {
+                    id: Date.now(),
+                    date: new Date().toLocaleString('vi-VN'),
+                    level: this.state.selectedLevel,
+                    correct,
+                    total: totalQ,
+                    pct,
+                    durationUsed: this.state.examDurationUsed,
+                    levelBreakdown,
+                    typeBreakdown
+                };
+                this.state.examHistory.unshift(record);
+                if (this.state.examHistory.length > 50) {
+                    this.state.examHistory = this.state.examHistory.slice(0, 50);
+                }
+
+                try {
+                    localStorage.setItem('hsk3_best_scores', JSON.stringify(this.state.bestScores));
+                    localStorage.setItem('hsk3_exam_history', JSON.stringify(this.state.examHistory));
+                    localStorage.setItem('hsk3_question_stats', JSON.stringify(this.state.questionStats));
+                } catch (e) {}
+
+                this.state.view = 'result';
+                this.render();
+
+                if (isTimeout) {
+                    this.showModal('Hết giờ làm bài!', 'Thời gian làm bài đã kết thúc. Hệ thống đã tự động thu bài và chấm điểm cho bạn.', [
+                        { text: 'Xem kết quả', primary: true, onClick: () => this.closeModal() }
+                    ]);
+                }
+            },
+
+            showModal(title, bodyHtml, actions = []) {
+                const modal = document.getElementById('customModal');
+                document.getElementById('modalTitle').textContent = title;
+                document.getElementById('modalBody').innerHTML = bodyHtml;
+
+                const actionsEl = document.getElementById('modalActions');
+                actionsEl.innerHTML = '';
+                actions.forEach(act => {
+                    const btn = document.createElement('button');
+                    btn.textContent = act.text;
+                    btn.className = act.primary
+                        ? (act.danger
+                            ? 'px-4 py-2 rounded text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition'
+                            : 'px-4 py-2 rounded text-sm font-semibold bg-[#0f3c68] hover:bg-[#16528c] text-white transition')
+                        : 'px-4 py-2 rounded text-sm font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition';
+                    btn.onclick = act.onClick;
+                    actionsEl.appendChild(btn);
+                });
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            },
+
+            closeModal() {
+                const modal = document.getElementById('customModal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            },
+
+            // =====================================================================
+            // CÁC HÀM RENDER GIAO DIỆN CHÍNH
+            // =====================================================================
+            render() {
+                const container = document.getElementById('mainContainer');
+                if (!container) return;
+
+                if (this.state.view === 'home') {
+                    container.innerHTML = this.renderHomeView();
+                } else if (this.state.view === 'study') {
+                    container.innerHTML = this.renderStudyView();
+                } else if (this.state.view === 'exam') {
+                    container.innerHTML = this.renderExamView();
+                } else if (this.state.view === 'result') {
+                    container.innerHTML = this.renderResultView();
+                } else if (this.state.view === 'analytics') {
+                    container.innerHTML = this.renderAnalyticsView();
+                }
+            },
+
+            // 1. TRANG CHỦ
+            renderHomeView() {
+                const totalTopics = GRAMMAR_POINTS.length;
+                const studiedCount = Object.keys(this.state.studiedTopics).length;
+
+                const levels = [
+                    {
+                        lvl: 1, name: 'HSK 1 · Bậc 1 (Sơ cấp 1)',
+                        desc: 'Đại từ & trợ từ nghi vấn, câu 是/有/在, 在……呢, 是……的, 会/想/能/请, 的/了/吧/啊, số điện thoại yāo, ngày tháng giờ phút, 太/都.',
+                        color: 'border-emerald-500', badge: 'bg-emerald-100 text-emerald-800'
+                    },
+                    {
+                        lvl: 2, name: 'HSK 2 · Bậc 2 (Sơ cấp 2)',
+                        desc: '要/可能/要…了/都…了, phó từ 最/有点儿/真/还/就/再, giới từ 离/对/从/往, 着/过/一下, kiêm ngữ 请/让/叫, so sánh 比, bổ ngữ kết quả/trạng thái/tần suất.',
+                        color: 'border-sky-500', badge: 'bg-sky-100 text-sky-800'
+                    },
+                    {
+                        lvl: 3, name: 'HSK 3 · Bậc 3 (Trung cấp 1)',
+                        desc: 'Bổ ngữ kết quả 好, phương hướng đơn/kép, bổ ngữ khả năng 得/不, 越来越/又…又…/越A越B/一边…一边…, 除了/只要/只有, 3 dạng câu chữ 把, bị động 被, thời lượng & điệp âm.',
+                        color: 'border-amber-500', badge: 'bg-amber-100 text-amber-800'
+                    },
+                    {
+                        lvl: 4, name: 'HSK 4 · Bậc 4 (Trung cấp 2)',
+                        desc: '不仅…而且, 即使…也/尽管/却/然而/相反/倒, 要是/否则/不管/无论, 因此/由于/既然/于是, 从来/往往/偶尔/仍然, 并/竟然/难道/究竟, khung giới từ & thành ngữ cố định.',
+                        color: 'border-indigo-500', badge: 'bg-indigo-100 text-indigo-800'
+                    }
+                ];
+
+                return `
+                    <div class="bg-white rounded-lg shadow-sm border border-slate-300 p-5 sm:p-7 mb-6">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                            <div>
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-[#0f3c68] text-xs font-bold border border-blue-200 mb-3">
+                                    <span>🖥️ MÔ PHỎNG PHÒNG THI MÁY TÍNH HSK (IBT) · CHUẨN HSK 3.0</span>
+                                </div>
+                                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">
+                                    Hệ thống Ôn tập & Thi thử Ngữ pháp Tiếng Trung HSK 1–4
+                                </h1>
+                                <p class="text-sm text-slate-600 max-w-3xl leading-relaxed">
+                                    Sử dụng phông chữ Hán chân phương (<span class="hsk-text font-semibold text-slate-900">宋体 SimSun / Noto Serif SC</span>) giống đề thi HSK trên máy tính thật. 
+                                    Tích hợp trọn bộ <strong>${totalTopics} nhóm chuyên đề ngữ pháp HSK 1–4</strong> và <strong>${QUESTION_BANK.length} câu hỏi thực chiến</strong> gồm 3 dạng bài chuẩn.
+                                </p>
+                            </div>
+                            <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+                                <button onclick="app.startExam(0)" 
+                                    class="px-5 py-3 rounded-md bg-[#d97706] hover:bg-[#b45309] text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+                                    <span>🎯 Thi Thử Tổng Hợp HSK 1–4 (20 câu)</span>
+                                </button>
+                                <button onclick="app.openAnalytics()" 
+                                    class="px-5 py-2.5 rounded-md bg-[#0f3c68] hover:bg-[#16528c] text-white font-bold text-xs sm:text-sm shadow-xs transition flex items-center justify-center gap-2">
+                                    <span>📊 Xem Phân tích Quá trình Học (${this.state.examHistory.length} bài thi)</span>
+                                </button>
+                                <div class="text-xs text-center text-slate-500 bg-slate-50 px-3 py-1.5 rounded border border-slate-200">
+                                    Tiến độ ôn tập: <strong class="text-[#0f3c68]">${studiedCount}/${totalTopics}</strong> nhóm chuyên đề
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        ${levels.map(item => {
+                            const topicCount = GRAMMAR_POINTS.filter(g => g.level === item.lvl).length;
+                            const qCount = QUESTION_BANK.filter(q => q.level === item.lvl).length;
+                            const best = this.state.bestScores[`lvl_${item.lvl}`];
+                            return `
+                                <div class="bg-white rounded-lg shadow-sm border border-slate-300 border-t-4 ${item.color} p-5 flex flex-col justify-between hover:shadow-md transition">
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                                            <span class="px-2.5 py-1 rounded text-xs font-bold ${item.badge}">${item.name}</span>
+                                            <span class="text-xs font-semibold text-slate-500">
+                                                ${best !== undefined ? `Điểm cao nhất: <strong class="text-emerald-700">${best}%</strong>` : 'Chưa thi thử'}
+                                            </span>
+                                        </div>
+                                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+                                            ${item.desc}
+                                        </p>
+                                    </div>
+                                    <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                                        <button onclick="app.openStudy(${item.lvl})" 
+                                            class="flex-1 px-3.5 py-2 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm transition text-center">
+                                            📖 Ôn ngữ pháp (${topicCount} mục)
+                                        </button>
+                                        <button onclick="app.startExam(${item.lvl})" 
+                                            class="flex-1 px-3.5 py-2 rounded bg-[#0f3c68] hover:bg-[#16528c] text-white font-semibold text-xs sm:text-sm transition text-center">
+                                            ✍️ Vào phòng thi (${qCount} câu)
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            },
+
+            // 2. TRANG SỔ TAY ÔN TẬP NGỮ PHÁP
+            renderStudyView() {
+                const lvl = this.state.selectedLevel;
+                const query = this.state.searchQuery.trim().toLowerCase();
+
+                const filtered = GRAMMAR_POINTS.filter(g => {
+                    const matchLvl = lvl === 0 || g.level === lvl;
+                    if (!matchLvl) return false;
+                    if (!query) return true;
+                    return (
+                        g.title.toLowerCase().includes(query) ||
+                        g.category.toLowerCase().includes(query) ||
+                        g.formula.toLowerCase().includes(query) ||
+                        g.explanation.toLowerCase().includes(query) ||
+                        g.examples.some(ex => ex.zh.toLowerCase().includes(query) || ex.vi.toLowerCase().includes(query))
+                    );
+                });
+
+                return `
+                    <div class="bg-white rounded-lg shadow-sm border border-slate-300 p-4 sm:p-5 mb-5">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                            <div>
+                                <h2 class="text-lg sm:text-xl font-bold text-[#0f3c68]">📖 Sổ tay Ngữ pháp Chuẩn HSK 1–4</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Đánh dấu “Đã học xong” để theo dõi tiến độ. Bấm nút Pinyin trên thanh tiêu đề để luyện đọc mặt chữ Hán.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${[0, 1, 2, 3, 4].map(tab => `
+                                    <button onclick="app.setStudyLevel(${tab})" 
+                                        class="px-3 py-1.5 rounded text-xs font-bold transition ${lvl === tab ? 'bg-[#0f3c68] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                                        ${tab === 0 ? 'Tất cả (1–4)' : 'HSK ' + tab}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                            <input id="grammarSearchInput" type="text" value="${this.state.searchQuery.replace(/"/g, '&quot;')}"
+                                oninput="app.setSearchQuery(this.value)"
+                                placeholder="Tìm kiếm điểm ngữ pháp (ví dụ: 把, 即使, 越来越, 离, 吗, 既然...)"
+                                class="flex-1 px-3.5 py-2 rounded border border-slate-300 text-sm focus:outline-none focus:border-[#0f3c68]">
+                            <button onclick="app.startExam(${lvl})" 
+                                class="px-4 py-2 rounded bg-[#d97706] hover:bg-[#b45309] text-white text-xs sm:text-sm font-bold transition shrink-0">
+                                ✍️ Luyện đề ${lvl === 0 ? 'Tổng hợp' : 'HSK ' + lvl} ngay
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        ${filtered.length === 0 ? `
+                            <div class="bg-white rounded-lg border border-slate-300 p-8 text-center text-slate-500 text-sm">
+                                Không tìm thấy chủ điểm ngữ pháp phù hợp với từ khóa "<strong>${this.state.searchQuery}</strong>".
+                            </div>
+                        ` : filtered.map(g => {
+                            const isDone = !!this.state.studiedTopics[g.id];
+                            return `
+                                <div class="bg-white rounded-lg shadow-xs border ${isDone ? 'border-emerald-400' : 'border-slate-300'} p-5">
+                                    <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+                                        <div>
+                                            <div class="flex items-center gap-2 mb-1">
+                                                <span class="px-2 py-0.5 rounded bg-[#0f3c68] text-white text-xs font-bold">HSK ${g.level}</span>
+                                                <span class="text-xs font-semibold text-slate-500">${g.category}</span>
+                                            </div>
+                                            <h3 class="text-base sm:text-lg font-bold text-slate-900 hsk-text">${g.title}</h3>
+                                        </div>
+                                        <button onclick="app.toggleStudied('${g.id}')" 
+                                            class="px-3 py-1.5 rounded text-xs font-bold border transition ${isDone ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-slate-50 text-slate-600 border-slate-300 hover:bg-slate-100'}">
+                                            ${isDone ? '✅ Đã học xong' : '⬜ Đánh dấu đã học'}
+                                        </button>
+                                    </div>
+
+                                    <div class="bg-amber-50/80 border border-amber-200 rounded px-3.5 py-2 my-2.5 text-xs sm:text-sm font-semibold text-amber-950 hsk-text">
+                                        📐 Cấu trúc: ${g.formula}
+                                    </div>
+
+                                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3">
+                                        ${g.explanation}
+                                    </p>
+
+                                    <div class="bg-slate-50 rounded border border-slate-200 p-3.5 space-y-2.5">
+                                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Ví dụ minh họa:</div>
+                                        ${g.examples.map(ex => `
+                                            <div class="border-l-2 border-[#0f3c68] pl-3">
+                                                <div class="hsk-text text-base sm:text-lg font-semibold text-slate-900">${ex.zh}</div>
+                                                <div class="hsk-pinyin text-xs">${ex.py}</div>
+                                                <div class="text-xs sm:text-sm text-slate-600">→ ${ex.vi}</div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            },
+
+            // 3. PHÒNG THI MÔ PHỎNG IBT
+            renderExamView() {
+                const questions = this.state.examQuestions;
+                const idx = this.state.currentIdx;
+                const q = questions[idx];
+                if (!q) return '';
+
+                const ans = this.state.userAnswers[idx];
+                const isFlagged = !!this.state.flaggedQuestions[idx];
+
+                // Đếm số câu đã làm
+                let answeredCount = 0;
+                questions.forEach((item, i) => {
+                    const a = this.state.userAnswers[i];
+                    if (item.type === 'reorder') {
+                        if (Array.isArray(a) && a.length > 0) answeredCount++;
+                    } else if (a !== undefined && a !== '') {
+                        answeredCount++;
+                    }
+                });
+
+                const typeLabel = q.type === 'choice'
+                    ? 'Phần 1: Chọn từ thích hợp điền vào chỗ trống (选词填空)'
+                    : q.type === 'reorder'
+                        ? 'Phần 2: Sắp xếp các từ thành câu hoàn chỉnh (连词成句)'
+                        : 'Phần 3: Chọn vị trí thích hợp cho từ trong ngoặc (选择位置)';
+
+                let questionContentHtml = '';
+
+                if (q.type === 'choice') {
+                    questionContentHtml = `
+                        <div class="bg-slate-50 border border-slate-200 rounded-md p-5 mb-5">
+                            <div class="hsk-text text-xl sm:text-2xl font-semibold text-slate-900 leading-loose">
+                                ${q.prompt}
+                            </div>
+                            <div class="hsk-pinyin text-xs sm:text-sm mt-2">${q.pinyin}</div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${q.options.map((opt, oIdx) => {
+                                const letter = ['A', 'B', 'C', 'D'][oIdx];
+                                const selected = ans === opt;
+                                return `
+                                    <button onclick="app.selectOption('${opt.replace(/'/g, "\\'")}')" 
+                                        class="p-3.5 rounded-md border text-left transition flex items-center gap-3 ${selected ? 'bg-blue-50 border-[#0f3c68] ring-2 ring-[#0f3c68]/20' : 'bg-white border-slate-300 hover:bg-slate-50'}">
+                                        <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${selected ? 'bg-[#0f3c68] text-white' : 'bg-slate-200 text-slate-700'}">
+                                            ${letter}
+                                        </span>
+                                        <span class="hsk-text text-lg sm:text-xl font-semibold text-slate-900">${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                } else if (q.type === 'reorder') {
+                    const selectedTokens = Array.isArray(ans) ? ans : [];
+                    const selectedIds = new Set(selectedTokens.map(t => t.id));
+                    questionContentHtml = `
+                        <div class="mb-4">
+                            <div class="text-xs font-semibold text-slate-500 mb-2">Bấm vào từng thẻ từ bên dưới theo đúng thứ tự để ghép thành câu (bấm lại thẻ đã chọn để bỏ):</div>
+                            <div class="min-h-[68px] bg-blue-50/50 border-2 border-dashed border-[#0f3c68]/40 rounded-md p-3.5 flex flex-wrap items-center gap-2">
+                                ${selectedTokens.length === 0
+                                    ? '<span class="text-slate-400 text-sm italic">Khung ghép câu của bạn...</span>'
+                                    : selectedTokens.map(t => `
+                                        <button onclick="app.toggleReorderToken(${t.id})" 
+                                            class="px-3.5 py-2 rounded bg-[#0f3c68] text-white hsk-text text-lg sm:text-xl font-semibold shadow-xs hover:bg-[#16528c] transition">
+                                            ${t.w}
+                                        </button>
+                                    `).join('')
+                                }
+                            </div>
+                            <div class="hsk-pinyin text-xs mt-2">Gợi ý phiên âm: ${q.pinyin}</div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-md p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold text-slate-600 uppercase">Các cụm từ cho sẵn:</span>
+                                <button onclick="app.clearReorder()" class="text-xs text-rose-600 hover:underline font-semibold">Xóa ghép lại</button>
+                            </div>
+                            <div class="flex flex-wrap gap-2.5">
+                                ${q.shuffledTokens.map(t => {
+                                    const used = selectedIds.has(t.id);
+                                    return `
+                                        <button onclick="app.toggleReorderToken(${t.id})" 
+                                            class="px-4 py-2.5 rounded border hsk-text text-lg sm:text-xl font-semibold transition ${used ? 'bg-slate-200 text-slate-400 border-slate-200 line-through' : 'bg-white text-slate-900 border-slate-300 hover:border-[#0f3c68] shadow-2xs'}">
+                                            ${t.w}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (q.type === 'position') {
+                    const letters = ['A', 'B', 'C', 'D'];
+                    let sentenceHtml = '';
+                    q.parts.forEach((part, pIdx) => {
+                        sentenceHtml += `<span class="hsk-text text-xl sm:text-2xl font-semibold text-slate-900">${part}</span>`;
+                        if (pIdx < letters.length) {
+                            const L = letters[pIdx];
+                            const isSel = ans === L;
+                            sentenceHtml += `
+                                <button onclick="app.selectOption('${L}')" 
+                                    class="mx-1.5 px-2.5 py-0.5 rounded text-sm font-extrabold border transition align-middle ${isSel ? 'bg-[#d97706] text-white border-[#b45309] scale-105' : 'bg-blue-100 text-[#0f3c68] border-blue-300 hover:bg-blue-200'}">
+                                    ${L}
+                                </button>
+                            `;
+                        }
+                    });
+
+                    questionContentHtml = `
+                        <div class="mb-4 flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-md px-4 py-3">
+                            <span class="text-xs font-bold text-amber-900 uppercase">Từ cần điền:</span>
+                            <span class="px-3 py-1 rounded bg-white border border-amber-300 hsk-text text-xl sm:text-2xl font-bold text-[#0f3c68]">
+                                ${q.targetWord}
+                            </span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-md p-5 leading-loose">
+                            <div>${sentenceHtml}</div>
+                            <div class="hsk-pinyin text-xs sm:text-sm mt-3">${q.pinyin}</div>
+                        </div>
+                        <div class="mt-4 grid grid-cols-4 gap-2.5">
+                            ${letters.map(L => {
+                                const isSel = ans === L;
+                                return `
+                                    <button onclick="app.selectOption('${L}')" 
+                                        class="py-2.5 rounded border font-bold text-sm transition ${isSel ? 'bg-[#0f3c68] text-white border-[#0f3c68]' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
+                                        Vị trí [${L}]
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <!-- Thanh trạng thái phòng thi IBT -->
+                    <div class="bg-white rounded-lg shadow-sm border border-slate-300 px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2.5 py-1 rounded bg-[#0f3c68] text-white text-xs font-bold">
+                                ${this.state.selectedLevel === 0 ? 'Đề Tổng hợp HSK 1–4' : 'Đề thi HSK ' + this.state.selectedLevel}
+                            </span>
+                            <span class="text-xs sm:text-sm font-semibold text-slate-600">
+                                Câu <strong class="text-slate-900">${idx + 1}</strong> / ${questions.length} · Đã làm: <strong class="text-emerald-700">${answeredCount}</strong>
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded border border-slate-300">
+                                <span class="text-xs text-slate-600">⏱️ Thời gian còn lại:</span>
+                                <span id="examTimerDisplay" class="font-mono font-extrabold text-sm sm:text-base text-[#0f3c68]">
+                                    ${this.formatTime(this.state.timeLeft)}
+                                </span>
+                            </div>
+                            <button onclick="app.confirmSubmitExam()" 
+                                class="px-4 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+                                Nộp bài (交卷)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <!-- Khu vực hiển thị câu hỏi bên trái -->
+                        <div class="lg:col-span-8 bg-white rounded-lg shadow-sm border border-slate-300 p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
+                                    <span class="text-xs font-bold text-[#0f3c68]">${typeLabel}</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-semibold">Cấp độ HSK ${q.level}</span>
+                                        <button onclick="app.toggleFlag(${idx})" 
+                                            class="px-2.5 py-1 rounded text-xs font-semibold border transition ${isFlagged ? 'bg-amber-100 text-amber-800 border-amber-400' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">
+                                            ${isFlagged ? '🚩 Đã đánh dấu xem lại' : '🏳️ Đánh dấu làm sau'}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                ${questionContentHtml}
+                            </div>
+
+                            <!-- Điều hướng Câu trước / Câu sau -->
+                            <div class="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between">
+                                <button onclick="app.goToQuestion(${idx - 1})" ${idx === 0 ? 'disabled' : ''}
+                                    class="px-4 py-2 rounded border border-slate-300 text-xs sm:text-sm font-semibold transition ${idx === 0 ? 'opacity-40 cursor-not-allowed bg-slate-100' : 'bg-white hover:bg-slate-100 text-slate-800'}">
+                                    ← Câu trước (上一题)
+                                </button>
+                                <button onclick="app.goToQuestion(${idx + 1})" ${idx === questions.length - 1 ? 'disabled' : ''}
+                                    class="px-4 py-2 rounded text-xs sm:text-sm font-semibold transition ${idx === questions.length - 1 ? 'opacity-40 cursor-not-allowed bg-slate-200 text-slate-500' : 'bg-[#0f3c68] hover:bg-[#16528c] text-white'}">
+                                    Câu tiếp theo (下一题) →
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Phiếu trả lời (答题卡) bên phải -->
+                        <div class="lg:col-span-4 bg-white rounded-lg shadow-sm border border-slate-300 p-4 h-fit">
+                            <div class="font-bold text-sm text-slate-800 pb-2.5 mb-3 border-b border-slate-200 flex items-center justify-between">
+                                <span>📋 Phiếu trả lời (答题卡)</span>
+                                <span class="text-xs font-normal text-slate-500">${answeredCount}/${questions.length}</span>
+                            </div>
+
+                            <div class="grid grid-cols-5 gap-2 mb-4">
+                                ${questions.map((item, i) => {
+                                    const a = this.state.userAnswers[i];
+                                    const done = item.type === 'reorder'
+                                        ? (Array.isArray(a) && a.length > 0)
+                                        : (a !== undefined && a !== '');
+                                    const flagged = !!this.state.flaggedQuestions[i];
+                                    const active = i === idx;
+
+                                    let btnClass = 'bg-slate-100 text-slate-700 border-slate-300';
+                                    if (done) btnClass = 'bg-emerald-600 text-white border-emerald-700';
+                                    if (active) btnClass += ' ring-2 ring-[#0f3c68] ring-offset-1';
+
+                                    return `
+                                        <button onclick="app.goToQuestion(${i})" 
+                                            class="relative py-2 rounded border text-xs font-bold transition ${btnClass}">
+                                            ${i + 1}
+                                            ${flagged ? '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-white"></span>' : ''}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            <div class="text-xs text-slate-600 space-y-1.5 pt-3 border-t border-slate-200">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3.5 h-3.5 rounded bg-emerald-600 inline-block"></span>
+                                    <span>Đã trả lời</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+                                    <span>Chưa trả lời</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-amber-400 inline-block"></span>
+                                    <span>Đánh dấu cần xem lại</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            // 4. TRANG KẾT QUẢ & GIẢI THÍCH CHI TIẾT
+            renderResultView() {
+                const questions = this.state.examQuestions;
+                let correct = 0;
+
+                const details = questions.map((q, idx) => {
+                    const ans = this.state.userAnswers[idx];
+                    const userStr = q.type === 'reorder'
+                        ? (Array.isArray(ans) && ans.length > 0 ? ans.map(t => t.w).join('') : '(Chưa trả lời)')
+                        : (ans || '(Chưa trả lời)');
+                    const isCorrect = userStr === q.answer;
+                    if (isCorrect) correct++;
+                    return { q, idx, userStr, isCorrect };
+                });
+
+                const pct = questions.length > 0 ? Math.round((correct / questions.length) * 100) : 0;
+                const passed = pct >= 60;
+
+                return `
+                    <div class="bg-white rounded-lg shadow-sm border border-slate-300 p-6 mb-6">
+                        <div class="flex flex-col md:flex-row items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                            <div>
+                                <div class="inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 ${passed ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                    ${passed ? '🎉 ĐẠT CHUẨN HSK (≥ 60%)' : '⚠️ CHƯA ĐẠT CHUẨN (< 60%) — CẦN ÔN THÊM'}
+                                </div>
+                                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                                    Kết quả bài thi: ${correct} / ${questions.length} câu đúng (${pct}%)
+                                </h2>
+                                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                                    Thời gian hoàn thành: ${Math.floor(this.state.examDurationUsed / 60)} phút ${this.state.examDurationUsed % 60} giây · Đã tự động lưu vào biểu đồ Phân tích học tập.
+                                </p>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2.5">
+                                <button onclick="app.startExam(${this.state.selectedLevel})" 
+                                    class="px-4 py-2.5 rounded bg-[#0f3c68] hover:bg-[#16528c] text-white text-xs sm:text-sm font-bold transition">
+                                    🔄 Thi lại đề mới
+                                </button>
+                                <button onclick="app.openAnalytics()" 
+                                    class="px-4 py-2.5 rounded bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold transition">
+                                    📊 Xem Phân tích học tập
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 space-y-4">
+                            <h3 class="font-bold text-slate-800 text-base">Chi tiết đáp án & Giải thích từng câu:</h3>
+                            ${details.map(({ q, idx, userStr, isCorrect }) => `
+                                <div class="p-4 rounded-lg border ${isCorrect ? 'border-emerald-300 bg-emerald-50/30' : 'border-rose-300 bg-rose-50/30'}">
+                                    <div class="flex items-center justify-between gap-2 mb-2">
+                                        <span class="text-xs font-bold px-2.5 py-0.5 rounded ${isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                                            Câu ${idx + 1}: ${isCorrect ? 'ĐÚNG' : 'SAI'}
+                                        </span>
+                                        <span class="text-xs font-semibold text-slate-500">HSK ${q.level}</span>
+                                    </div>
+
+                                    <div class="hsk-text text-lg sm:text-xl font-semibold text-slate-900 mb-1">
+                                        ${q.type === 'position'
+                                            ? `[Từ cần điền: ${q.targetWord}] ${q.parts.join(' / ')}`
+                                            : q.type === 'reorder'
+                                                ? q.words.join(' / ')
+                                                : q.prompt
+                                        }
+                                    </div>
+                                    <div class="hsk-pinyin text-xs mb-2">${q.pinyin}</div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm mb-2.5">
+                                        <div class="bg-white px-3 py-2 rounded border border-slate-200">
+                                            <span class="text-slate-500">Bạn chọn: </span>
+                                            <strong class="hsk-text ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${userStr}</strong>
+                                        </div>
+                                        <div class="bg-white px-3 py-2 rounded border border-slate-200">
+                                            <span class="text-slate-500">Đáp án chuẩn: </span>
+                                            <strong class="hsk-text text-emerald-700">${q.answer}</strong>
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-slate-50 rounded p-3 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                        <strong class="text-slate-900">💡 Giải thích ngữ pháp:</strong> ${q.explanation}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            },
+
+            // 5. TRANG PHÂN TÍCH QUÁ TRÌNH HỌC DÀI HẠN & LỊCH SỬ LÀM BÀI
+            renderAnalyticsView() {
+                const history = this.state.examHistory;
+                const totalExams = history.length;
+                const totalTopics = GRAMMAR_POINTS.length;
+                const studiedCount = Object.keys(this.state.studiedTopics).length;
+                const studyPct = totalTopics > 0 ? Math.round((studiedCount / totalTopics) * 100) : 0;
+
+                const avgScore = totalExams > 0
+                    ? Math.round(history.reduce((acc, item) => acc + item.pct, 0) / totalExams)
+                    : 0;
+
+                const aggLevel = { 1: { c: 0, t: 0 }, 2: { c: 0, t: 0 }, 3: { c: 0, t: 0 }, 4: { c: 0, t: 0 } };
+                const aggType = {
+                    choice: { c: 0, t: 0, label: 'Chọn từ điền chỗ trống (选词填空)' },
+                    reorder: { c: 0, t: 0, label: 'Sắp xếp từ thành câu (连词成句)' },
+                    position: { c: 0, t: 0, label: 'Chọn vị trí từ [A][B][C][D]' }
+                };
+
+                history.forEach(rec => {
+                    if (rec.levelBreakdown) {
+                        [1, 2, 3, 4].forEach(l => {
+                            if (rec.levelBreakdown[l]) {
+                                aggLevel[l].c += rec.levelBreakdown[l].correct || 0;
+                                aggLevel[l].t += rec.levelBreakdown[l].total || 0;
+                            }
+                        });
+                    }
+                    if (rec.typeBreakdown) {
+                        ['choice', 'reorder', 'position'].forEach(tp => {
+                            if (rec.typeBreakdown[tp]) {
+                                aggType[tp].c += rec.typeBreakdown[tp].correct || 0;
+                                aggType[tp].t += rec.typeBreakdown[tp].total || 0;
+                            }
+                        });
+                    }
+                });
+
+                const weakQuestions = QUESTION_BANK
+                    .map(q => {
+                        const st = this.state.questionStats[q.id];
+                        return { q, wrong: st ? st.wrong : 0, attempts: st ? st.attempts : 0 };
+                    })
+                    .filter(item => item.wrong > 0)
+                    .sort((a, b) => b.wrong - a.wrong)
+                    .slice(0, 6);
+
+                let weakestLvl = null;
+                let lowestPct = 101;
+                [1, 2, 3, 4].forEach(l => {
+                    if (aggLevel[l].t > 0) {
+                        const p = Math.round((aggLevel[l].c / aggLevel[l].t) * 100);
+                        if (p < lowestPct) {
+                            lowestPct = p;
+                            weakestLvl = l;
+                        }
+                    }
+                });
+
+                return `
+                    <div class="bg-white rounded-lg shadow-sm border border-slate-300 overflow-hidden mb-6">
+                        <div class="bg-[#0f3c68] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-lg sm:text-xl font-bold">📊 Phân tích Quá trình Học & Tiến độ HSK 1–4</h2>
+                                <p class="text-xs text-blue-200 mt-0.5">Theo dõi dài hạn năng lực ngữ pháp, điểm mạnh/điểm yếu và lịch sử thi thử</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="app.openStudy(0)" class="px-3.5 py-1.5 rounded bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 transition">
+                                    📖 Sổ tay Ngữ pháp
+                                </button>
+                                <button onclick="app.resetAllProgress()" class="px-3.5 py-1.5 rounded bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold transition">
+                                    🗑️ Xóa lịch sử
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-6 grid grid-cols-2 lg:grid-cols-4 gap-4 border-b border-slate-200">
+                            <div class="bg-slate-50 p-4 rounded border border-slate-200">
+                                <div class="text-xs text-slate-500 font-semibold uppercase">Bài thi đã hoàn thành</div>
+                                <div class="text-2xl sm:text-3xl font-extrabold text-[#0f3c68] mt-1">${totalExams}</div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded border border-slate-200">
+                                <div class="text-xs text-slate-500 font-semibold uppercase">Điểm trung bình</div>
+                                <div class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">${totalExams > 0 ? avgScore + '%' : '--'}</div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded border border-slate-200">
+                                <div class="text-xs text-slate-500 font-semibold uppercase">Chuyên đề đã học</div>
+                                <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">${studiedCount}/${totalTopics} <span class="text-sm font-bold">(${studyPct}%)</span></div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded border border-slate-200">
+                                <div class="text-xs text-slate-500 font-semibold uppercase">Trọng tâm cần củng cố</div>
+                                <div class="text-lg sm:text-xl font-extrabold text-slate-800 mt-2">
+                                    ${weakestLvl ? `HSK ${weakestLvl} (${lowestPct}%)` : (totalExams > 0 ? 'Ổn định tốt' : 'Chưa có dữ liệu')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="px-6 py-4 bg-blue-50/70 border-b border-blue-100 text-sm text-slate-700 leading-relaxed">
+                            <strong class="text-[#0f3c68]">🧠 Đánh giá quá trình học:</strong>
+                            ${totalExams === 0
+                                ? 'Bạn chưa có bài thi nào được ghi nhận. Hãy làm một bài thi thử (10–20 câu) để hệ thống đo lường độ chính xác theo từng cấp độ HSK và dạng bài.'
+                                : weakestLvl !== null
+                                    ? `Qua ${totalExams} bài thi, tỷ lệ chính xác thấp nhất của bạn đang ở <strong>HSK ${weakestLvl} (${lowestPct}%)</strong>. Bạn nên ôn kỹ các chuyên đề HSK ${weakestLvl} trong Sổ tay Ngữ pháp rồi làm lại bài thi cấp độ này.`
+                                    : `Bạn đã hoàn thành ${totalExams} bài thi với phong độ đều ở các cấp độ. Hãy duy trì luyện tập xen kẽ dạng Sắp xếp câu và Chọn vị trí từ để tăng tốc độ phản xạ.`
+                            }
+                        </div>
+
+                        <div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div class="border border-slate-200 rounded-lg p-4 bg-slate-50/50">
+                                <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider mb-3">Độ chính xác theo cấp độ HSK 1–4</h3>
+                                <div class="space-y-3">
+                                    ${[1, 2, 3, 4].map(l => {
+                                        const st = aggLevel[l];
+                                        const p = st.t > 0 ? Math.round((st.c / st.t) * 100) : 0;
+                                        return `
+                                            <div>
+                                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                                    <span class="text-slate-700">HSK ${l} · Bậc ${l}</span>
+                                                    <span class="text-slate-600">${st.t > 0 ? `${st.c}/${st.t} câu đúng (${p}%)` : 'Chưa có dữ liệu'}</span>
+                                                </div>
+                                                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                                    <div class="h-full ${p >= 70 ? 'bg-emerald-600' : (p >= 50 ? 'bg-amber-500' : 'bg-[#0f3c68]')}" style="width: ${st.t > 0 ? p : 0}%"></div>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            <div class="border border-slate-200 rounded-lg p-4 bg-slate-50/50">
+                                <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider mb-3">Độ chính xác theo dạng bài thi</h3>
+                                <div class="space-y-3">
+                                    ${['choice', 'reorder', 'position'].map(tp => {
+                                        const st = aggType[tp];
+                                        const p = st.t > 0 ? Math.round((st.c / st.t) * 100) : 0;
+                                        return `
+                                            <div>
+                                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                                    <span class="text-slate-700">${st.label}</span>
+                                                    <span class="text-slate-600">${st.t > 0 ? `${st.c}/${st.t} câu đúng (${p}%)` : 'Chưa có dữ liệu'}</span>
+                                                </div>
+                                                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                                    <div class="h-full bg-[#0f3c68]" style="width: ${st.t > 0 ? p : 0}%"></div>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-sm border border-slate-300 p-6 mb-6">
+                        <h3 class="font-bold text-slate-800 text-base mb-3">⚠️ Câu hỏi bạn thường làm sai nhất (Ưu tiên xem lại)</h3>
+                        ${weakQuestions.length === 0 ? `
+                            <p class="text-sm text-slate-500">Chưa có câu hỏi nào bị làm sai. Hãy tiếp tục luyện tập để hệ thống ghi nhận nhé!</p>
+                        ` : `
+                            <div class="space-y-3">
+                                ${weakQuestions.map(item => `
+                                    <div class="p-3.5 rounded border border-rose-200 bg-rose-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                        <div>
+                                            <div class="flex items-center gap-2 mb-1">
+                                                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-xs font-bold">Sai ${item.wrong}/${item.attempts} lần</span>
+                                                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-semibold">HSK ${item.q.level}</span>
+                                            </div>
+                                            <div class="hsk-text text-base sm:text-lg font-semibold text-slate-900">
+                                                ${item.q.prompt || item.q.pinyin || ('Sắp xếp: ' + item.q.words.join(' / '))}
+                                            </div>
+                                            <div class="text-xs text-slate-600 mt-1">${item.q.explanation}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-sm border border-slate-300 p-6">
+                        <h3 class="font-bold text-slate-800 text-base mb-3">🕒 Lịch sử các lần làm bài gần đây</h3>
+                        ${history.length === 0 ? `
+                            <p class="text-sm text-slate-500">Bạn chưa thực hiện bài thi nào.</p>
+                        ` : `
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-sm">
+                                    <thead>
+                                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 text-xs uppercase">
+                                            <th class="py-2.5 px-3">Thời gian</th>
+                                            <th class="py-2.5 px-3">Cấp độ</th>
+                                            <th class="py-2.5 px-3">Kết quả</th>
+                                            <th class="py-2.5 px-3">Tỷ lệ</th>
+                                            <th class="py-2.5 px-3">Thời gian làm</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200">
+                                        ${history.map(rec => {
+                                            const m = Math.floor((rec.durationUsed || 0) / 60);
+                                            const s = (rec.durationUsed || 0) % 60;
+                                            return `
+                                                <tr class="hover:bg-slate-50">
+                                                    <td class="py-2.5 px-3 text-slate-600 text-xs">${rec.date}</td>
+                                                    <td class="py-2.5 px-3 font-semibold text-[#0f3c68]">${rec.level === 0 ? 'HSK 1–4' : 'HSK ' + rec.level}</td>
+                                                    <td class="py-2.5 px-3 font-bold">${rec.correct}/${rec.total} câu</td>
+                                                    <td class="py-2.5 px-3">
+                                                        <span class="px-2 py-0.5 rounded text-xs font-bold ${rec.pct >= 60 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${rec.pct}%</span>
+                                                    </td>
+                                                    <td class="py-2.5 px-3 font-mono text-xs text-slate-600">${m}p ${s}s</td>
+                                                </tr>
+                                            `;
+                                        }).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `}
+                    </div>
+                `;
+            }
+        };
+
+        window.onload = function () {
+            app.init();
+        };
+    </script>
+</body>
+</html>
